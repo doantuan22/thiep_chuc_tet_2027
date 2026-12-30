@@ -1,0 +1,6 @@
+Nguồn dựng hình bản 10 (Blender Python + Pillow, cùng bộ kit.py ở ma-dung-canh):
+- hop.py: bìa thiệp hộp giấy cắt lớp (nền sáng, viền mây, mặt trước), hop_ghep.py ghép các lớp với hình chính.
+- denlong.py: ba kiểu đèn lồng lụa ở trang lịch (tron, cutoi, bau), ảnh nền trong, thân và tua rời nhau.
+- mep.py: mép sóng giấy nối tranh với trang chữ trong thiệp. hoadang.py: hoa đăng thả sông ở Hội An.
+- matna.py: lớp che để sương và cánh hoa đi vòng ra sau thuyền, sau Tháp Rùa.
+- xuat10.py: xuất tất cả ra thư mục anh/ (webp). Hiệu ứng chuyển động nằm trong index.html, khối RIENG.

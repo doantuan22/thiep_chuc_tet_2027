@@ -7,7 +7,7 @@ wall=mat('tuong',(.30,.030,.020),.88,noise=.55,nscale=.7,bump=.30,bscale=9);ligh
 m=bpy.data.materials['tuong'];nt=m.node_tree;N=nt.nodes;L=nt.links;b=[n for n in N if n.type=='BSDF_PRINCIPLED'][0];src=b.inputs['Base Color'].links[0].from_socket
 g=N.new('ShaderNodeNewGeometry');t=N.new('ShaderNodeTexNoise');t.inputs['Scale'].default_value=.55;t.inputs['Detail'].default_value=12;t.inputs['Roughness'].default_value=.72;L.new(g.outputs['Position'],t.inputs['Vector']);r=N.new('ShaderNodeMapRange');r.inputs['From Min'].default_value=.60;r.inputs['From Max'].default_value=.66;L.new(t.outputs['Fac'],r.inputs[0]);mx=N.new('ShaderNodeMix');mx.data_type='RGBA';L.new(r.outputs[0],mx.inputs['Factor']);L.new(src,mx.inputs['A']);mx.inputs['B'].default_value=(.40,.085,.040,1);L.new(mx.outputs['Result'],b.inputs['Base Color'])
 wood=mat('go',(.16,.030,.016),.35,noise=.35,nscale=3,streak=.35,coat=.35);gold=mat('kim',(.9,.54,.14),.28,.85);dark=mat('toi',(.02,.012,.01),.8);bark=mat('vo',(.085,.045,.028),.85,noise=.5,nscale=6,bump=.7,bscale=16)
-pet=mat('mai',(1.0,.60,.05),.5,noise=.10,nscale=6,emit=.10,ecol=(1,.42,.03));b=bpy.data.materials['mai'].node_tree.nodes['Principled BSDF'] if 'Principled BSDF' in bpy.data.materials['mai'].node_tree.nodes else [n for n in bpy.data.materials['mai'].node_tree.nodes if n.type=='BSDF_PRINCIPLED'][0];b.inputs['Subsurface Weight'].default_value=.25;b.inputs['Subsurface Radius'].default_value=(.05,.03,.01)
+pet=mat('mai',(1.0,.60,.05),.5,noise=.10,nscale=6,emit=.025,ecol=(1,.42,.03));b=bpy.data.materials['mai'].node_tree.nodes['Principled BSDF'] if 'Principled BSDF' in bpy.data.materials['mai'].node_tree.nodes else [n for n in bpy.data.materials['mai'].node_tree.nodes if n.type=='BSDF_PRINCIPLED'][0];b.inputs['Subsurface Weight'].default_value=.25;b.inputs['Subsurface Radius'].default_value=(.05,.03,.01)
 bud=mat('nu',(.42,.40,.07),.5);stamen=mat('nhi',(.80,.24,.03),.5);leaf=mat('loc',(.22,.16,.035),.45)
 silk=longden('lua',(1,.045,.015),(1,.36,.09),2.1)
 box(wall,(0,.5,0),(40,1,30))
@@ -22,8 +22,8 @@ def lantern(x,y,z,r):
     for k in range(40): a=2*pi*k/40;q=r*.075;tube(gold if k%3 else silk,[(x+q*.6*math.cos(a),y+q*.6*math.sin(a),z-r*1.3),(x+q*math.cos(a),y+q*math.sin(a),z-r*1.75),(x+q*1.1*math.cos(a),y+q*1.1*math.sin(a),z-r*2.25)],r*.009,4)
     cyl(dark,(x,y,z+r),(x,y,z+9),r*.012,seg=5)
 DOCK=bool(ARG.get('doc'))
-LT=[(-2.05,-1.3,4.0,.60),(2.55,-.9,4.75,.42)] if DOCK else [(-6.0,-1.5,2.15,.92),(6.5,-1.2,2.7,.72),(-4.35,-.9,3.35,.46),(4.75,-.9,3.6,.40)]
-for q in LT: lantern(*q)
+LT=[(-2.05,-2.3,3.75,.66),(2.45,-1.6,4.35,.46)] if DOCK else [(-5.75,-2.4,2.05,.95),(6.15,-2.0,2.45,.74),(-4.0,-1.4,3.25,.46),(4.45,-1.4,3.4,.42)]
+# đèn lồng giờ là ảnh riêng (denlong.py), ở đây chỉ còn ánh đèn hắt lên tường và hoa
 def flower(p,n,r):
     n=V(n).normalized();a,b=frame(n);M=lambda u,v,w:V(p)+a*u+b*v+n*w;ph=rnd.random()*6
     for k in range(5):
@@ -57,7 +57,7 @@ else:
     branch([(10.2,-1.0,5.2),(8.4,-1.0,4.4),(6.2,-.9,4.5),(4.4,-.8,4.1),(3.0,-.8,3.4)],.17,0,.8)
     branch([(9.8,-.9,-3.6),(8.2,-.9,-2.7),(6.8,-.8,-2.7),(5.3,-.7,-3.1)],.11,0,.8)
 sky(cloud=0,stars=False,low=(.010,.0025,.003),mid=(.008,.002,.003),top=(.006,.001,.002))
-light('AREA',(-5.4,-5.5,5.6),210,(1,.50,.19),1.0,(-.3,0,-.4));light('AREA',(6.8,-3.6,4.2),120,(1,.36,.13),.9,(3.6,0,.6));[light('POINT',(q[0],q[1]-.0,q[2]),110*q[3]**1.5,(1,.30,.08),q[3]*1.02) for q in LT]
+light('AREA',(-5.4,-5.5,5.6),210,(1,.50,.19),1.0,(-.3,0,-.4));light('AREA',(6.8,-3.6,4.2),120,(1,.36,.13),.9,(3.6,0,.6));[light('POINT',(q[0],q[1]-.0,q[2]),165*q[3]**1.5,(1,.36,.10),q[3]*.7) for q in LT]
 light('AREA',(0,-9,0),130,(1,.45,.25),6,(0,0,-1))
 for o in list(bpy.data.objects):
     if o.type=='LIGHT' and o.data.type=='POINT': pass
