@@ -839,6 +839,7 @@ const KIM = {"danang": "data:image/webp;base64,UklGRlAhAABXRUJQVlA4WAoAAAAQAAAAS
   /* ---------- nhịp chạy, mỗi lượt có số riêng để bỏ qua được ---------- */
   let luot = 0;
   const kiem = id => { if (id !== luot) throw DUNG; };
+  const kip = now => Math.max(now, performance.now() - 50); // máy quá tải có thể báo giờ khung hình trễ cả giây, làm pháo và hiệu ứng tụt lại sau cảnh
   const cho = (ms, id) => new Promise((ok, no) => setTimeout(() => id === luot ? ok() : no(DUNG), ms));
   const chay = (ms, id, ve) => new Promise((ok, no) => {
     const t0 = performance.now();
@@ -1252,6 +1253,7 @@ const KIM = {"danang": "data:image/webp;base64,UklGRlAhAABXRUJQVlA4WAoAAAAQAAAAS
       g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = nhe ? .55 : .85; g.drawImage(mo1, 0, 0, cv.width, cv.height);
     };
     function khung(now) {
+      now = kip(now);
       if (truoc) { cham = cham * .92 + Math.min(60, now - truoc) * .08; if (cham > 24 && !nhe && chum.length) { nhe = true; T.co(); } } // máy yếu thì tự vẽ nhẹ đi
       truoc = now;
       g.setTransform(tl, 0, 0, tl, 0, 0);
@@ -1434,6 +1436,7 @@ const KIM = {"danang": "data:image/webp;base64,UklGRlAhAABXRUJQVlA4WAoAAAAQAAAAS
     const khung = now => {
       if (!ten || !cv.isConnected || !g) { dang = false; return; }
       requestAnimationFrame(khung);
+      now = kip(now);
       if (truoc && now - truoc < (nhe ? 24 : 12)) return;
       if (truoc) { cham = cham * .93 + Math.min(80, now - truoc) * .07; if (cham > 27 && !nhe) { nhe = true; cham = 16; co(); } }
       truoc = now;
