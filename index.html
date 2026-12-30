@@ -621,7 +621,8 @@ const KIM = {"danang": "data:image/webp;base64,UklGRk4rAABXRUJQVlA4WAoAAAAQAAAAS
   /* ---------- pháo hoa ----------
      Vị trí từng hạt tính thẳng từ thời gian (lực cản không khí + trọng lực), không cộng dồn,
      nên máy chậm vẫn đúng nhịp. Mỗi chùm vẽ gộp theo từng nấc sáng của vệt đuôi để nhẹ cho điện thoại. */
-  const MAU = { vang: [255, 178, 70], do: [255, 58, 38], nga: [255, 226, 176], cam: [255, 116, 40] };
+  const MAU = { vang: [255, 190, 52], do: [255, 40, 31], nga: [255, 230, 172], cam: [255, 116, 40],
+    ngoc: [43, 237, 172], dao: [255, 81, 149], tim: [165, 94, 255], kim: [255, 215, 72] };
   const TRANGV = [255, 244, 216];
   const tronMau = (a, b, k) => a.map((v, i) => Math.round(v + (b[i] - v) * k));
   const rgb = (m, a = 1) => `rgba(${m[0]},${m[1]},${m[2]},${a})`;
@@ -663,29 +664,92 @@ const KIM = {"danang": "data:image/webp;base64,UklGRk4rAABXRUJQVlA4WAoAAAAQAAAAS
     lieu: { n: 92, k: 1.45, g: .30, doi: 4.2, duoi: 1.6, day: 1.2, dau: 6, bui: 1 }, // liễu rủ, bụi vàng
     dua:  { n: 13, k: 1.7, g: .24, doi: 2.7, duoi: .85, day: 3.6, dau: 20, bui: 1 },   // tán dừa: ít tia, to
     vong: { n: 46, k: 2.4, g: .13, doi: 1.9, duoi: .24, day: 1.9, dau: 13 },           // vòng tròn nghiêng
-    lap:  { n: 110, k: 2.1, g: .15, doi: 2.5, duoi: .5, day: 1.15, dau: 6, lap: 1 }     // cuối đời nổ lách tách
+    lap:  { n: 110, k: 2.1, g: .15, doi: 2.5, duoi: .5, day: 1.15, dau: 8, lap: 1 },   // cuối đời nổ lách tách
+    kep:  { n: 156, k: 2.2, g: .17, doi: 2.9, duoi: .61, day: 1.35, dau: 11 },
+    cheo: { n: 14, k: 2.1, g: .20, doi: 2.45, duoi: .42, day: 1.7, dau: 11 },
+    chop: { n: 96, k: 2.4, g: .17, doi: 2.75, duoi: .18, day: 1.2, dau: 15 },
+    ong:  { n: 39, k: 1.8, g: .15, doi: 2.55, duoi: .25, day: 1.65, dau: 11 },
+    thac: { n: 66, k: 1.65, g: .48, doi: 3.45, duoi: 1.28, day: 1.25, dau: 7, bui: 1 },
+    mai:  { n: 95, k: 3.2, g: .09, doi: 2.55, duoi: .24, day: 1.2, dau: 11 },
+    so:   { k: 4, g: .045, doi: 3.1, duoi: .18, day: 1, dau: 10 }
   };
   const rac = n => { const x = Math.sin(n * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); };
-  const taoChum = (x, y, r, { kieu = 'cuc', mau = 'vang', mau2 = '', mo = 1, len = .9, nen = 0, chat = 1 } = {}) => {
-    const L = LOAI[kieu], n = Math.round(L.n * (kieu === 'dua' ? 1 : kep(r / 150, .5, 1.15) * chat)), seed = Math.random() * 999, ng = ngau(-.5, .5), hat = [];
-    for (let i = 0; i < n; i++) {
-      let a, b;
-      if (kieu === 'vong') { const t = i / n * 6.2832; a = Math.cos(t); b = Math.sin(t) * .36; [a, b] = [a * Math.cos(ng) - b * Math.sin(ng), a * Math.sin(ng) + b * Math.cos(ng)]; }
-      else if (kieu === 'dua') { const t = i / n * 6.2832 + rac(i + seed) * .25; a = Math.cos(t) * (.72 + .28 * rac(i * 3 + seed)); b = Math.sin(t) * .86 - .16; }
-      else { const z = 1 - 2 * (i + .5) / n, t = i * 2.39996 + seed, q = Math.sqrt(1 - z * z), d = kieu === 'mau' ? .97 + .06 * rac(i + seed) : .80 + .26 * rac(i + seed); a = Math.cos(t) * q * d; b = (z * d) - (kieu === 'lieu' ? .16 : 0); }
-      hat.push([a, b, rac(i * 1.7 + seed)]);
-    }
-    return { x, y, r, L, kieu, mau, mau2, mo, len, nen, hat, seed, dx: ngau(-.16, .16) * r };
+  // Lấy mẫu theo chiều dài nét, giữ đủ nét số cả khi hạ chất lượng.
+  const netSo = {
+    2: [[0, 1], [1, 0], [3, 0], [4, 1], [4, 2], [0, 6], [4, 6]],
+    0: [[0, 1], [1, 0], [3, 0], [4, 1], [4, 5], [3, 6], [1, 6], [0, 5], [0, 1]],
+    7: [[0, 0], [4, 0], [1, 6]]
   };
-  // quãng đường sau s giây: có lực cản nên bung nhanh rồi khựng, càng về sau càng rơi
-  const di = (L, s) => (1 - Math.exp(-L.k * s));
-  const roi = (L, s) => L.g / L.k * 2.1 * (s - (1 - Math.exp(-L.k * s)) / L.k);
+  const di = (L, s) => 1 - Math.exp(-L.k * s);
+  const roi = (L, s, d) => L.g / L.k * 2.1 * (s - d / L.k);
+  const taoChum = (x, y, r, { kieu = 'cuc', mau = 'vang', mau2 = '', mo = 1, len = .9, nen = 0, chat = 1 } = {}) => {
+    const L = LOAI[kieu], seed = Math.random() * 999, ng = ngau(-.5, .5), lop = [];
+    const n = Math.round((L.n || 0) * kep(r / 150, .55, 1.12) * chat);
+    // Mỗi lớp dùng chung đồng hồ lực cản và một bộ đường vẽ cho các đuôi.
+    const tang = (m, tre = 0, het = L.doi) => {
+      const hat = [];
+      lop.push({ m, tre, het, hat, dom: domSang(m) });
+      return (a, b, dx = 0, dy = 0) => {
+        const k = rac(seed + hat.length * 1.7 + tre);
+        hat.push({ a, b, dx, dy, k, pha: ngau(0, 6.2832) });
+      };
+    };
+    const them = tang(mau, 0, kieu === 'cheo' ? .61 : L.doi);
+    const cau = (f, N, co, lech) => {
+      for (let i = 0; i < N; i++) {
+        const z = 1 - 2 * (i + .5) / N, t = i * 2.39996 + seed + lech;
+        const d = co * (kieu === 'mau' ? .96 + .08 * rac(i + seed) : .81 + .24 * rac(i + seed));
+        f(Math.cos(t) * Math.sqrt(1 - z * z) * d, z * d - (kieu === 'lieu' ? .16 : 0));
+      }
+    };
+    if (kieu === 'so') {
+      [...'2027'].forEach((so, i) => {
+        const net = netSo[so];
+        for (let j = 1; j < net.length; j++) {
+          const [a, b] = net[j - 1], dx = net[j][0] - a, dy = net[j][1] - b, N = Math.round(Math.hypot(dx, dy) * 2);
+          for (let h = 0; h < N; h++) them((i * 6 + a + h * dx / N - 11) / 11, (b + h * dy / N - 3) / 11);
+        }
+      });
+    } else if (kieu === 'mai') {
+      const N = Math.max(40, Math.round(n / 5) * 5), nhuy = tang(mau2 || 'vang', .12);
+      for (let i = 0; i < N; i++) {
+        const t = i * 6.2832 / N, d = .43 + .57 * (.5 + .5 * Math.cos(5 * t)) ** .6;
+        them(d * Math.sin(t + ng * .32), -d * Math.cos(t + ng * .32));
+      }
+      for (let i = 0; i < 15; i++) nhuy(.22 * Math.cos(i * .419), .22 * Math.sin(i * .419));
+    } else if (kieu === 'cheo') {
+      const con = tang(mau2 || 'nga', .51), d = di(L, .51), N = Math.max(7, n);
+      for (let i = 0; i < N; i++) {
+        const t = i * 6.2832 / N + ng, a = Math.cos(t) * .92, b = Math.sin(t) * .92;
+        them(a, b);
+        for (let j = 0; j < 4; j++) {
+          const goc = t + .78 + j * Math.PI / 2;
+          con(.30 * Math.cos(goc) + .13 * a, .30 * Math.sin(goc) + .13 * b, a * d, b * d + roi(L, .51, d));
+        }
+      }
+    } else if (kieu === 'thac') {
+      for (let i = 0; i < n; i++) them(ngau(-.56, .56), ngau(-.63, .12));
+    } else if (kieu === 'vong' || kieu === 'dua') {
+      const N = kieu === 'dua' ? 13 : Math.max(22, n);
+      for (let i = 0; i < N; i++) {
+        const t = i * 6.2832 / N, a = Math.cos(t), b = Math.sin(t) * .52;
+        if (kieu === 'dua') them(a * ngau(.72, 1), Math.sin(t + ngau(-.1, .1)) * .86 - .16);
+        else them(a * Math.cos(ng) - b * Math.sin(ng), a * Math.sin(ng) + b * Math.cos(ng));
+      }
+    } else {
+      const kepDoi = kieu === 'kep', loi = kepDoi || mau2;
+      cau(them, loi ? Math.ceil(n * .65) : n, 1, 0);
+      if (loi) cau(tang(mau2 || 'do', kepDoi ? .26 : 0), Math.floor(n * .35), .56, 1.7);
+    }
+    return { x, y, r, L, kieu, mau, mau2, mo, len, nen, lop, seed, dx: ngau(-.16, .16) * r };
+  };
   const NAC = [[.10, .5], [.22, .75], [.42, 1], [.72, 1.3], [1, 1.7]]; // độ mờ, độ dày từ cuối đuôi tới đầu tia
 
   function veNo(g, c, t, nhe) { // một chùm ở giây thứ t sau khi nổ
     const { L, r, x, y } = c, u = t / L.doi;
     if (u >= 1) return 0;
-    const toa = Math.min(1, 1.9 * Math.exp(-2.6 * t) + .98 * (1 - u) ** 1.15) * c.mo, co = kep(r / 165, .55, 1.5);
+    const hinh = c.kieu === 'mai' || c.kieu === 'so';
+    const toa = c.mo * (hinh ? kep((1 - u) * 2.6) : Math.min(1, 1.6 * Math.exp(-2.6 * t) + 1.08 * (1 - u) ** 1.1)), co = kep(r / 165, .55, 1.5);
     // khói ở lại, hắt màu của chùm pháo
     const tk = kep(t * 3) * (1 - u) ** 1.5;
     g.globalAlpha = c.mo * .5 * tk; let R = r * (.75 + .5 * u);
@@ -693,44 +757,79 @@ const KIM = {"danang": "data:image/webp;base64,UklGRk4rAABXRUJQVlA4WAoAAAAQAAAAS
     g.globalAlpha = c.mo * (.75 * Math.exp(-3.4 * t) + .13 * (1 - u)); R = r * (1.15 + .5 * di(L, t));
     g.drawImage(quang(c.mau), x - R, y - R, 2 * R, 2 * R);
     if (t < .16) { g.globalAlpha = c.mo * (1 - t / .16); R = r * .42; g.drawImage(domSang('nga'), x - R, y - R, 2 * R, 2 * R); }
-    // vệt đuôi: 5 nấc sáng
-    const P = (a, b, s) => { s = Math.max(0, s); const d = di(L, s); return [x + a * r * d, y + (b * d + roi(L, s)) * r]; };
-    const duoi = Math.min(L.duoi, t * .96), lop = NAC.map(() => new Path2D()), lop2 = c.mau2 ? NAC.map(() => new Path2D()) : lop, dau = [];
-    c.hat.forEach(([a, b, k], i) => {
-      const chet = .62 + .38 * k; // mỗi hạt tắt vào một lúc riêng
-      if (u > chet) return;
-      const hai = c.mau2 && i % 5 < 2, o = hai ? lop2 : lop, w = hai ? .56 : 1;
-      let q = P(a * w, b * w, t - duoi);
-      for (let j = 0; j < 5; j++) { const p = P(a * w, b * w, t - duoi * (1 - (j + 1) / 5)); o[j].moveTo(q[0], q[1]); o[j].lineTo(p[0], p[1]); q = p; }
-      if (u > .5 && rac(i + Math.floor(t * 22)) < (u - .5) * 1.5) return; // lấp lánh trước khi tắt
-      dau.push([q[0], q[1], hai, u > chet - .16 ? .5 : 1]);
-    });
-    const nong = Math.exp(-5 * t), nguoi = kep((u - .45) * 1.5);
-    const mauNac = (m, j) => rgb(tronMau(tronMau(tronMau(MAU.do, MAU[m], .35 + .16 * j), TRANGV, nong * .8 + (j === 4 ? .35 * (1 - u) : 0)), [150, 44, 16], nguoi * .55));
-    for (const [o, m] of c.mau2 ? [[lop, c.mau], [lop2, c.mau2]] : [[lop, c.mau]]) o.forEach((p, j) => {
-      g.globalAlpha = kep(NAC[j][0] * toa * 1.15); g.strokeStyle = mauNac(m, j); g.lineWidth = L.day * NAC[j][1] * co; g.stroke(p);
-    });
-    // đầu tia phát sáng
-    const cd = L.dau * co * (1.15 - .5 * u);
-    if (!nhe || L.dau > 9) for (const [px, py, hai, m] of dau) { g.globalAlpha = kep(toa * m * .95); g.drawImage(domSang(hai ? c.mau2 : c.mau), px - cd, py - cd, 2 * cd, 2 * cd); }
-    if (L.bui && !nhe) { // bụi vàng rơi lả tả dọc theo tia
-      const p = new Path2D();
-      c.hat.forEach(([a, b, k], i) => { for (let j = 0; j < (c.kieu === 'dua' ? 9 : 2); j++) { const te = t * (.25 + .75 * rac(i * 9 + j + c.seed)), tuoi = t - te; if (tuoi > .9 || rac(i * 5 + j + Math.floor(t * 18)) < .45) continue; const q = P(a, b, te), bx = q[0] + (rac(i + j * 3) - .5) * 16 * tuoi * co, by = q[1] + 26 * tuoi * tuoi * co; p.moveTo(bx, by); p.lineTo(bx + .1, by + 1.4); } });
-      g.globalAlpha = kep(toa * .9); g.strokeStyle = rgb(MAU.nga); g.lineWidth = 1.5 * co; g.stroke(p);
-    }
-    if (L.lap && u > .42) { // nổ lách tách
-      c.hat.forEach(([a, b, k], i) => { const tn = L.doi * (.44 + .4 * k), q = t - tn; if (q < 0 || q > .13) return; const p = P(a, b, tn), s = 11 * co * (1 - q / .13); g.globalAlpha = c.mo; g.drawImage(domSang('nga'), p[0] - s, p[1] - s, 2 * s, 2 * s); });
+    const ong = c.kieu === 'ong', chop = c.kieu === 'chop', bac = nhe ? 3 : 5;
+    for (const { m, tre, het, hat, dom } of c.lop) {
+      const s = t - tre;
+      if (s <= 0 || t >= het) continue;
+      const sang = toa * kep(s * 18) * kep((het - t) * 10);
+      const duoi = Math.min(L.duoi, s * .96), vet = [], mau = [];
+      for (let j = 0; j <= bac; j++) {
+        const giay = s - duoi * (1 - j / bac), d = di(L, giay);
+        mau.push({ giay, d: d * r, roi: roi(L, giay, d) * r });
+        if (j) vet.push(new Path2D());
+      }
+      for (const h of hat) {
+        const { a, b, dx, dy, k, pha } = h;
+        const tat = kep(((hinh ? .92 + .08 * k : .66 + .34 * k) - u) * 5);
+        if (!tat) continue;
+        const cx = x + dx * r, cy = y + dy * r;
+        let px, py;
+        for (let j = 0; j <= bac; j++) {
+          const q = mau[j];
+          let X = cx + a * q.d, Y = cy + b * q.d + q.roi;
+          if (ong) {
+            const goc = pha + q.giay * (7 + 5 * k), lech = .115 * q.d;
+            X += lech * Math.cos(goc); Y += lech * Math.sin(goc * 1.23);
+          }
+          if (j) { vet[j - 1].moveTo(px, py); vet[j - 1].lineTo(X, Y); }
+          px = X; py = Y;
+        }
+        // Pha riêng liên tục: ánh nhấp nhô không phụ thuộc số khung hình/giây.
+        const nhip = .5 + .5 * Math.sin(pha + s * (chop ? 14 + k * 9 : 6 + k * 7));
+        const sangHat = chop ? .13 + .87 * nhip ** 3 : 1 - (.1 + .4 * u) * nhip;
+        const cd = L.dau * co * (1.1 - .32 * u) * (.7 + .3 * sangHat);
+        g.globalAlpha = kep(sang * tat * sangHat);
+        g.drawImage(dom, px - cd, py - cd, 2 * cd, 2 * cd);
+        if (L.bui && !nhe) {
+          // Tàn lửa rời khỏi đầu tia tại thời điểm cố định rồi rơi tự do.
+          const N = c.kieu === 'dua' ? 13 : 4;
+          for (let j = 0; j < N; j++) {
+            const te = (j + k) * L.doi / N, tuoi = t - te;
+            if (tuoi <= 0 || tuoi >= .92) continue;
+            const d = di(L, te), bx = cx + a * r * d + Math.sin(pha + j) * 10 * tuoi * co;
+            const by = cy + (b * d + roi(L, te, d)) * r + 38 * tuoi * tuoi * co;
+            g.globalAlpha = sang * tat * Math.sin(Math.PI * tuoi / .92);
+            g.drawImage(domSang('nga'), bx - 4 * co, by - 4 * co, 8 * co, 8 * co);
+          }
+        }
+        if (L.lap) {
+          const q = (u - .44 - .4 * k) * L.doi / .2;
+          if (q > 0 && q < 1) {
+            const R = 16 * co * (1 - .5 * q);
+            g.globalAlpha = c.mo * Math.sin(Math.PI * q);
+            g.drawImage(domSang('nga'), px - R, py - R, 2 * R, 2 * R);
+          }
+        }
+      }
+      const nong = Math.exp(-5 * s), doSang = sang * (hinh || chop ? kep(1 - s * 1.6) : kep((.66 - u) * 4));
+      vet.forEach((p, j) => {
+        const [doMo, day] = NAC[Math.round(j * 4 / (bac - 1))];
+        g.globalAlpha = doMo * doSang;
+        g.strokeStyle = rgb(tronMau(MAU[m], TRANGV, nong * .65 + (j === bac - 1 ? .28 * (1 - u) : 0)));
+        g.lineWidth = L.day * day * co; g.stroke(p);
+      });
     }
     return toa * (.35 + .65 * Math.exp(-1.6 * t));
   }
   function veLen(g, c, t) { // tia lửa bay lên, tàn lửa rơi lại phía sau
+    if (c.len < .1) return;
     const Y = u => c.nen + (c.y - c.nen) * (1 - (1 - u) ** 2.1), X = u => c.x + c.dx * (1 - u) + Math.sin(u * 9 + c.seed) * 1.6 * (1 - u), u = t / c.len, co = kep(c.r / 165, .6, 1.3);
     let q = Math.max(0, u - .26);
     for (let j = 0; j < 5; j++) { const p = Math.max(0, u - .26 * (1 - (j + 1) / 5)); g.beginPath(); g.moveTo(X(q), Y(q)); g.lineTo(X(p), Y(p)); g.globalAlpha = kep(NAC[j][0] * c.mo * (1.15 - .75 * u) * kep(u * 6)); g.strokeStyle = rgb(tronMau(MAU.cam, MAU.nga, j / 4)); g.lineWidth = NAC[j][1] * 1.5 * co; g.stroke(); q = p; }
     const s = 9 * co * (1.1 - .6 * u); g.globalAlpha = c.mo * (1 - .6 * u); g.drawImage(domSang('nga'), X(u) - s, Y(u) - s, 2 * s, 2 * s);
     const p = new Path2D();
-    for (let j = 0; j < 16; j++) { const te = u - rac(j + Math.floor(t * 9) * .0 + c.seed) * .5; if (te < 0) continue; const tuoi = (u - te) * c.len; if (tuoi > .5) continue; const bx = X(te) + (rac(j * 3 + c.seed) - .5) * 30 * tuoi, by = Y(te) + 60 * tuoi * tuoi; p.moveTo(bx, by); p.lineTo(bx, by + 1.6); }
-    g.globalAlpha = c.mo * .55 * (1 - .5 * u); g.strokeStyle = rgb(MAU.vang); g.lineWidth = 1.3 * co; g.stroke(p);
+    for (let j = 0; j < 16; j++) { const te = u - rac(j + c.seed) * .5; if (te < 0) continue; const tuoi = (u - te) * c.len; const bx = X(te) + (rac(j * 3 + c.seed) - .5) * 30 * tuoi, by = Y(te) + 60 * tuoi * tuoi; p.moveTo(bx, by); p.lineTo(bx, by + 1.6); }
+    g.globalAlpha = c.mo * .55 * (1 - u); g.strokeStyle = rgb(MAU.vang); g.lineWidth = 1.3 * co; g.stroke(p);
   }
 
   /* Một "bầu trời" gắn với một canvas: bắn, vẽ, tự nghỉ khi hết pháo. */
@@ -770,7 +869,7 @@ const KIM = {"danang": "data:image/webp;base64,UklGRk4rAABXRUJQVlA4WAoAAAAQAAAAS
       if (T.nuoc) { g.globalAlpha = .5 * a; g.drawImage(gon('cam'), lua.x + cx * D * .5 - D * .5, T.nuoc, D, (c - T.nuoc)); }
     };
     function khung(now) {
-      if (truoc) { cham = cham * .92 + (now - truoc) * .08; if (cham > 30 && !nhe && chum.length) { nhe = true; T.co(); } } // máy yếu thì tự vẽ nhẹ đi
+      if (truoc) { cham = cham * .92 + Math.min(60, now - truoc) * .08; if (cham > 24 && !nhe && chum.length) { nhe = true; T.co(); } } // máy yếu thì tự vẽ nhẹ đi
       truoc = now;
       g.setTransform(tl, 0, 0, tl, 0, 0);
       g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.clearRect(0, 0, w, c);
@@ -820,19 +919,23 @@ const KIM = {"danang": "data:image/webp;base64,UklGRk4rAABXRUJQVlA4WAoAAAAQAAAAS
   /* ---------- 3. đêm hội: pháo hoa từ Bắc vào Nam ----------
      Mỗi nơi một điểm nhấn: [x, y theo màn hình, cỡ, loại, màu, màu lõi, trễ ms] */
   const KICH = DOC ? {
-    halong: [[.60, .25, 1.05, 'cuc', 'vang', '', 0], [.22, .17, .55, 'mau', 'do', '', 620]],
-    hanoi: [[.62, .24, 1.0, 'mau', 'do', 'vang', 0], [.24, .30, .5, 'cuc', 'vang', '', 700]],
-    hue: [[.50, .25, 1.15, 'lieu', 'vang', '', 0], [.18, .33, .45, 'vong', 'nga', '', 520], [.82, .33, .45, 'vong', 'nga', '', 660]],
-    danang: [[.34, .27, 1.0, 'dua', 'vang', '', 60], [.72, .17, .55, 'cuc', 'do', '', 620]],
-    hoian: [[.34, .24, .85, 'cuc', 'do', '', 0], [.70, .31, .8, 'mau', 'vang', 'do', 420]],
-    saigon: [[.30, .30, .7, 'dua', 'vang', '', 0], [.72, .27, .75, 'mau', 'do', 'vang', 380], [.50, .17, .8, 'cuc', 'vang', '', 860], [.18, .22, .55, 'lap', 'do', '', 1300], [.84, .19, .55, 'lap', 'vang', '', 1550], [.50, .27, 1.45, 'lieu', 'vang', '', 2150], [.26, .25, .9, 'lieu', 'vang', '', 2450], [.76, .25, .9, 'lieu', 'vang', '', 2600]]
+    halong: [[.60, .25, .96, 'cuc', 'vang', 'ngoc', 0], [.23, .22, .52, 'ong', 'ngoc', '', 580]],
+    hanoi: [[.62, .24, .88, 'mai', 'dao', 'kim', 0], [.24, .32, .54, 'mau', 'do', 'vang', 640]],
+    hue: [[.50, .24, .94, 'thac', 'vang', '', 0], [.22, .29, .46, 'vong', 'tim', '', 450], [.78, .29, .46, 'vong', 'tim', '', 610]],
+    danang: [[.34, .27, .9, 'dua', 'vang', '', 60], [.72, .17, .63, 'cheo', 'do', 'kim', 480]],
+    hoian: [[.33, .24, .82, 'kep', 'do', 'kim', 0], [.73, .30, .64, 'chop', 'vang', '', 440]],
+    saigon: [[.32, .30, .7, 'mai', 'kim', 'cam', 0], [.74, .27, .6, 'lap', 'do', '', 390],
+      [.52, .19, .82, 'so', 'kim', '', 1280], [.16, .36, .39, 'chop', 'do', '', 1910], [.84, .36, .39, 'chop', 'do', '', 2140],
+      [.50, .41, .73, 'lieu', 'vang', '', 2790]]
   } : { // màn ngang: pháo nở ở khoảng trời trống giữa các công trình
-    halong: [[.645, .25, 1.05, 'cuc', 'vang', '', 0], [.17, .15, .5, 'mau', 'do', '', 620]],
-    hanoi: [[.665, .27, 1.1, 'mau', 'do', 'vang', 0], [.16, .25, .6, 'cuc', 'vang', '', 700]],
-    hue: [[.50, .14, .78, 'cuc', 'vang', '', 0], [.27, .20, .5, 'mau', 'do', '', 520], [.735, .20, .5, 'mau', 'do', '', 700]],
-    danang: [[.34, .22, .95, 'dua', 'vang', '', 60], [.13, .30, .55, 'cuc', 'do', '', 620]],
-    hoian: [[.36, .18, .78, 'cuc', 'do', '', 0], [.67, .19, .68, 'mau', 'vang', 'do', 420]],
-    saigon: [[.29, .26, .7, 'dua', 'vang', '', 0], [.80, .27, .8, 'mau', 'do', 'vang', 380], [.41, .14, .6, 'cuc', 'vang', '', 860], [.93, .20, .5, 'lap', 'do', '', 1300], [.27, .20, .55, 'lap', 'do', '', 1550], [.78, .24, 1.35, 'lieu', 'vang', '', 2150], [.305, .22, 1.0, 'lieu', 'vang', '', 2450], [.05, .17, .7, 'lieu', 'vang', '', 2600]]
+    halong: [[.645, .25, .98, 'cuc', 'vang', 'ngoc', 0], [.19, .19, .62, 'ong', 'ngoc', '', 580]],
+    hanoi: [[.665, .27, 1, 'mai', 'dao', 'kim', 0], [.18, .25, .68, 'mau', 'do', 'vang', 640]],
+    hue: [[.50, .14, .83, 'thac', 'vang', '', 0], [.27, .20, .58, 'vong', 'tim', '', 450], [.735, .20, .58, 'vong', 'tim', '', 610]],
+    danang: [[.34, .22, .95, 'dua', 'vang', '', 60], [.14, .30, .61, 'cheo', 'do', 'kim', 480]],
+    hoian: [[.36, .18, .78, 'kep', 'do', 'kim', 0], [.67, .19, .73, 'chop', 'vang', '', 440]],
+    saigon: [[.29, .26, .89, 'mai', 'kim', 'cam', 0], [.80, .27, .8, 'lap', 'do', '', 390],
+      [.425, .14, .92, 'so', 'kim', '', 1280], [.14, .25, .58, 'chop', 'do', '', 1910], [.91, .20, .55, 'chop', 'do', '', 2140],
+      [.76, .27, 1, 'lieu', 'vang', '', 2690], [.23, .32, .78, 'lieu', 'vang', '', 2880]]
   };
   const coPhao = () => Math.min(innerWidth * .40, innerHeight * .25);
   const datTroi = i => { // cho pháo biết mặt nước và chân trời của cảnh đang hiện
@@ -850,12 +953,12 @@ const KIM = {"danang": "data:image/webp;base64,UklGRk4rAABXRUJQVlA4WAoAAAAQAAAAS
     document.body.classList.add('sang');
     nhacTo(.85);
     troi.dat = troi.nuoc = 0;
-    troi.ban(w / 2, y, r, { len: .02, tre: 120 });
-    troi.ban(w / 2, y, r * .66, { len: .02, tre: 320, kieu: 'mau', mau: 'do', mau2: 'vang' });
+    troi.ban(w / 2, y, r, { len: .02, tre: 120, kieu: 'kep', mau: 'vang', mau2: 'do' });
+    troi.ban(w / 2, y, r * .84, { len: .02, tre: 480, kieu: 'cheo', mau: 'do', mau2: 'kim' });
     await cho(1000, id);
     noi('Chào năm mới 2027', true);
-    troi.ban(w * .2, c * .19, r * .36, { mau: 'do', kieu: 'mau', tre: 100 });
-    troi.ban(w * .8, c * .17, r * .4, { mau: 'vang', tre: 700 });
+    troi.ban(w * .2, c * .19, coPhao() * .54, { mau: 'dao', mau2: 'vang', kieu: 'mai', tre: 80 });
+    troi.ban(w * .8, c * .18, coPhao() * .56, { mau: 'kim', kieu: 'chop', tre: 490 });
     await cho(2400, id);
   };
   const quaPho = async id => {
@@ -878,7 +981,10 @@ const KIM = {"danang": "data:image/webp;base64,UklGRk4rAABXRUJQVlA4WAoAAAAQAAAAS
       e.animate([{ transform: `scale(1.09) translateX(${h * 1.6}%)` }, { transform: 'none' }], { duration: lau, easing: 'cubic-bezier(.2,.6,.4,1)' });
       setTimeout(() => { if (id === luot) nhac.textContent !== THIEP[i].ten && (noi(THIEP[i].ten), nhac.className = 'ten-noi'); }, 260);
       setTimeout(() => { if (id === luot) e.classList.add('ro'); }, 760);
-      for (const [x, y, r, kieu, mau, mau2, tre] of KICH[THIEP[i].tranh] || []) troi.ban(w * x, c * y, R * r, { kieu, mau, mau2, tre, len: .82 });
+      for (const [x, y, r, kieu, mau, mau2, tre] of KICH[THIEP[i].tranh] || []) {
+        const co = kieu === 'so' && !DOC ? Math.min(R * r, w * .14) : R * r; // chừa đỉnh tháp bên phải
+        troi.ban(w * x, c * y, co, { kieu, mau, mau2, tre, len: .82 });
+      }
       if (n.mieng) setTimeout(() => { if (id === luot) phun(troi, e.children[1], n); }, 1250);
       const cu = truoc; truoc = e;
       await cho(850, id);
@@ -891,7 +997,13 @@ const KIM = {"danang": "data:image/webp;base64,UklGRk4rAABXRUJQVlA4WAoAAAAQAAAAS
     T.phunLua(x, y, W * (DOC ? .32 : .21), DOC ? -1.05 : -.72, 1500);
   };
   // lúc đang chọn thiệp: thỉnh thoảng một chùm nhỏ, mờ, phía sau
-  setInterval(() => { if (!san.hidden && dang < 0 && lich.hidden) troi.ban(innerWidth * ngau(.08, .92), innerHeight * ngau(.1, .36), Math.min(innerWidth * .24, 150), { mo: .5, mau: Math.random() < .6 ? 'vang' : 'do', kieu: Math.random() < .6 ? 'cuc' : 'mau' }); }, 4600);
+  const phaoNho = [['mai', 'kim'], ['cuc', 'do'], ['vong', 'ngoc'], ['cheo', 'vang'], ['mau', 'dao'], ['ong', 'vang'], ['kep', 'do'], ['chop', 'kim']];
+  let lanNho = 0;
+  setInterval(() => {
+    if (san.hidden || dang >= 0 || !lich.hidden) return;
+    const [kieu, mau] = phaoNho[lanNho++ % phaoNho.length];
+    troi.ban(innerWidth * (lanNho % 2 ? ngau(.12, .26) : ngau(.74, .88)), innerHeight * ngau(.17, .34), Math.min(coPhao() * .65, 150), { mo: .5, mau, kieu });
+  }, 4600);
 
   /* ---------- 4. thiệp xòe ra như quạt ----------
      vt: thiệp đang ở giữa (số lẻ khi đang kéo). Mỗi tấm đứng trên một vòng tròn lớn có tâm ở rất xa phía dưới. */
@@ -1090,7 +1202,7 @@ const KIM = {"danang": "data:image/webp;base64,UklGRk4rAABXRUJQVlA4WAoAAAAQAAAAS
     troiThiep.dat = cao * .82; troiThiep.nhom = 'thiep'; troiThiep.to = .36; troiThiep.chuan = () => w * .17; // tiếng pháo trong thiệp nhỏ thôi, để người ta đọc
     if (it.matches) return troiThiep.chup([[taoChum(w * h[0], cao * h[1], w * .15 * h[4], { kieu: K[0][3], mau: K[0][4], mau2: K[0][5] }), .8]]);
     let i = 0;
-    const phat = () => { const k = K[i % K.length], j = i % 2 * 2; if (i) troiThiep.to = .15; troiThiep.ban(w * (h[j] + ngau(-.03, .03)), cao * (h[j + 1] + ngau(-.04, .04)), w * h[4] * (i ? ngau(.10, .15) : .17), { kieu: k[3], mau: k[4], mau2: k[5], len: i ? .8 : .5 }); i++; };
+    const phat = () => { const k = K[i % K.length], j = i % 2 * 2; if (i) troiThiep.to = .15; troiThiep.ban(w * (h[j] + ngau(-.03, .03)), cao * (h[j + 1] + ngau(-.04, .04)), w * h[4] * (i ? ngau(.10, .15) : .17), { kieu: k[3] === 'so' ? 'vong' : k[3], mau: k[4], mau2: k[5], len: i ? .8 : .5 }); i++; };
     phat();
     nhip = setInterval(phat, 2000);
     if (h[5]) setTimeout(() => troiThiep?.phunLua(w * h[5], cao * h[6], w * .22, -.80, 1700), 1000);
