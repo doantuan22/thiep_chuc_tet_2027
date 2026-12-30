@@ -845,7 +845,7 @@ const KIM = {"danang": "data:image/webp;base64,UklGRlAhAABXRUJQVlA4WAoAAAAQAAAAS
     const t0 = performance.now();
     const f = t => {
       if (id !== luot) return no(DUNG);
-      const p = kep((t - t0) / ms);
+      const p = kep((kip(t) - t0) / ms);
       ve(p);
       p < 1 ? requestAnimationFrame(f) : ok();
     };
@@ -911,7 +911,7 @@ const KIM = {"danang": "data:image/webp;base64,UklGRlAhAABXRUJQVlA4WAoAAAAQAAAAS
     const f = now => {
       if (id !== luot) return no(DUNG);
       if (het) return;
-      const s = (now - t0) / 1000;
+      const s = (kip(now) - t0) / 1000;
       // chưa ai chạm: góc giấy khẽ phập phồng để mời xé, quá 7 giây thì tự xé
       const muc = keo ? dich * .85 : .2 * kep(s) + .17 * Math.sin(s * 2.6 - 1.5) * kep(s);
       p += (muc - p) * .2;
@@ -1582,7 +1582,7 @@ const KIM = {"danang": "data:image/webp;base64,UklGRlAhAABXRUJQVlA4WAoAAAAQAAAAS
     const [tc, gt] = tamVe(1, 1); tc.id = 'tia-cham'; tc.hidden = true; tc.setAttribute('aria-hidden', 'true'); document.body.append(tc);
     let tia = [], dang = false, cu = 0;
     const veTia = now => {
-      const dt = Math.min(.05, (now - cu) / 1000); cu = now;
+      now = kip(now); const dt = Math.max(0, Math.min(.05, (now - cu) / 1000)); cu = now;
       gt.clearRect(0, 0, tc.width, tc.height); gt.globalCompositeOperation = 'lighter';
       tia = tia.filter(t => (t.tuoi += dt) < t.doi);
       for (const t of tia) {
@@ -1761,7 +1761,7 @@ const KIM = {"danang": "data:image/webp;base64,UklGRlAhAABXRUJQVlA4WAoAAAAQAAAAS
     taiTrong(i);
     if (!ms || Math.abs(i - v0) < .002) { vt = i; xep(); return ok(true); }
     keu('vut', { to: .09, nhanh: 1.35 * 360 / ms }); keu('tach', { to: .32, tre: ms / 1000 * .62, lech: 0 });
-    const f = now => { if (ma !== chuyen) return ok(false); const p = kep((now - t0) / ms); vt = v0 + (i - v0) * (1 - (1 - p) ** 3); xep(); p < 1 ? requestAnimationFrame(f) : ok(true); };
+    const f = now => { if (ma !== chuyen) return ok(false); const p = kep((kip(now) - t0) / ms); vt = v0 + (i - v0) * (1 - (1 - p) ** 3); xep(); p < 1 ? requestAnimationFrame(f) : ok(true); };
     requestAnimationFrame(f);
   });
   const daTai = new Set();
