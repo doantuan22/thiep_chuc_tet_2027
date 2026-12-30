@@ -48,7 +48,8 @@ body.sang .tuong{opacity:0}
 /* ---------- cánh mai, cánh đào, bokeh và bụi vàng; đèn lồng thở, tia sáng, vệt sáng quét qua tường ---------- */
 /* một canvas cho cả cánh hoa, bokeh và bụi vàng: máy chỉ phải ghép một lớp thay vì hơn sáu chục lớp chạy riêng */
 #hoa{position:fixed;inset:0;z-index:4;width:100%;height:100%;pointer-events:none;transition:opacity 1s}
-body.sang #hoa{opacity:0;visibility:hidden;transition:opacity 1s,visibility 0s 1s}
+body.sang #hoa{z-index:-1} /* trời đêm: đèn trời nằm sau chữ và thiệp */
+#tia-cham{position:fixed;inset:0;z-index:35;width:100%;height:100%;pointer-events:none}
 /* đèn lồng: lõi sáng và quầng hắt lên tường, toạ độ lấy từ ảnh anh/lich-ngang.webp và anh/lich-doc.webp */
 .troi>.den{position:fixed;inset:auto;pointer-events:none;mix-blend-mode:screen;opacity:1;transition:opacity 1.2s ease}
 body.sang .troi>.den{opacity:0;visibility:hidden;transition:opacity 1.2s ease,visibility 0s 1.2s;animation-play-state:paused}
@@ -1221,6 +1222,8 @@ const KIM = {"danang": "data:image/webp;base64,UklGRk4rAABXRUJQVlA4WAoAAAAQAAAAS
         const t = (now - q.t0) / 1000; if (t < 0) continue;
         if (t < q.len) { veLen(g, q, t); continue; }
         const s = veNo(g, q, t - q.len, nhe);
+        const chop = t - q.len; // vừa nổ: cả bầu trời và cảnh bên dưới loé lên theo màu chùm pháo rồi tắt dần
+        if (T.dat && !nhe && chop < .7) { g.globalAlpha = .2 * q.mo * Math.exp(-5 * chop) * Math.min(1, chop * 16); g.drawImage(quang(q.mau), q.x - w, q.y - c * .7, 2 * w, 1.6 * c); }
         if (T.dat && s > .03) { // ánh pháo hắt xuống cảnh, và bóng trong nước
           const R = q.r * 2.3; g.globalAlpha = kep(.36 * s); g.drawImage(quang(q.mau), q.x - R, T.dat - R * .62, 2 * R, 1.35 * R);
           if (T.nuoc) { const W = q.r * 1.5; g.globalAlpha = kep(.85 * s) * (.9 + .1 * Math.sin(now / 90)); g.drawImage(gon(q.mau2 || q.mau), q.x - W / 2, T.nuoc, W, Math.min(c - T.nuoc, q.r * 2.2)); }
@@ -1299,7 +1302,26 @@ const KIM = {"danang": "data:image/webp;base64,UklGRk4rAABXRUJQVlA4WAoAAAAQAAAAS
       const r = k => hat(900 + i * 17 + k), t = 8 + 9 * r(4);
       return { l: .03 + .94 * r(1), y: .1 + .86 * r(2), w: 2 + 2.6 * r(3), t, d: t * r(5), a: .4 + .45 * r(6), x: (r(7) - .5) * .07, y2: -(.08 + .1 * r(8)) };
     });
-    let w = 1, c = 1, tl = 1, nho = false, chay = false, truoc = 0, tre = 0, nhe = (navigator.hardwareConcurrency || 8) <= 4;
+    const [DEN, gd] = tamVe(96, 128); // đèn trời: quầng sáng, thân giấy, ngọn lửa
+    {
+      let d = gd.createRadialGradient(48, 68, 4, 48, 68, 48);
+      d.addColorStop(0, '#ffb04a80'); d.addColorStop(.5, '#ff7a2a2b'); d.addColorStop(1, '#ff641400');
+      gd.fillStyle = d; gd.fillRect(0, 0, 96, 128);
+      d = gd.createLinearGradient(0, 40, 0, 92);
+      d.addColorStop(0, '#c4321c'); d.addColorStop(.55, '#ff8a2c'); d.addColorStop(1, '#ffe28a');
+      gd.fillStyle = d; gd.beginPath(); gd.moveTo(33, 48); gd.bezierCurveTo(35, 36, 61, 36, 63, 48); gd.lineTo(58, 91); gd.lineTo(38, 91); gd.closePath(); gd.fill();
+      gd.fillStyle = '#fff6c8'; gd.beginPath(); gd.ellipse(48, 89, 7, 3.5, 0, 0, 6.2832); gd.fill();
+    }
+    const den = Array.from({ length: 10 }, (_, i) => {
+      const r = k => hat(1300 + i * 19 + k), xa = r(1);
+      return { l: (i % 2 ? .02 + .34 * r(2) : .64 + .34 * r(2)), w: 28 + 40 * xa * xa, t: 46 - 22 * xa, d: 46 * r(3), lac: .006 + .014 * r(4), pha: 6.28 * r(5) };
+    });
+    const sao = Array.from({ length: 34 }, (_, i) => {
+      const r = k => hat(1700 + i * 23 + k);
+      return { l: r(1), y: .5 * r(2), w: 3 + 6 * r(3) * r(3), v: .8 + 2 * r(4), pha: 6.28 * r(5) };
+    });
+    let dem = 0; // 0: đang ở bức tường, 1: trời đêm
+    let w = 1, c = 1, tl = 1, nho = false, chay = false, truoc = 0, nhe = (navigator.hardwareConcurrency || 8) <= 4;
     const co = () => {
       w = innerWidth; c = innerHeight; nho = w <= 640 || c <= 520;
       tl = Math.min(devicePixelRatio || 1, nhe ? 1 : 1.35);
@@ -1312,11 +1334,12 @@ const KIM = {"danang": "data:image/webp;base64,UklGRk4rAABXRUJQVlA4WAoAAAAQAAAAS
       g.globalAlpha = a; g.drawImage(im, -rong / 2, -cao / 2, rong, cao);
     };
     const khung = now => {
-      if (document.body.classList.contains('sang') && now - tre > 1100) { chay = false; return; }
       requestAnimationFrame(khung);
       if (truoc && now - truoc < 15) return; // màn 120-144 Hz chỉ cần vẽ 60 khung
-      if (truoc && !nhe) { tb = tb * .95 + Math.min(80, now - truoc) * .05; if (tb > 30) { nhe = true; co(); } } // máy yếu: bớt hạt
+      const dt = truoc ? Math.min(80, now - truoc) : 16, sang = document.body.classList.contains('sang');
+      if (truoc && !nhe) { tb = tb * .95 + dt * .05; if (tb > 30) { nhe = true; co(); } } // máy yếu: bớt hạt
       truoc = now;
+      dem = sang ? Math.min(1, dem + dt / 1400) : Math.max(0, dem - dt / 700);
       const s = now / 1000, it2 = nhe ? 2 : 1;
       g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height);
       const pha = h => ((s + h.d) / h.t) % 1;
@@ -1328,6 +1351,18 @@ const KIM = {"danang": "data:image/webp;base64,UklGRk4rAABXRUJQVlA4WAoAAAAQAAAAS
           ve1(im, h.l * w + h.x * w * nua, h.y * c + h.y2 * c * nua, h.w * co1, h.w * co1, a);
         }
       };
+      if (sang) { // trời đêm
+        for (let i = 0; i < sao.length; i += it2) {
+          const h = sao[i], n = Math.max(0, Math.sin(s * h.v + h.pha));
+          ve1(BUI, h.l * w, h.y * c, h.w * (.6 + .7 * n), h.w * (.6 + .7 * n), dem * (.12 + .75 * n * n * n));
+        }
+        for (let i = 0; i < (nho ? 7 : 10); i += it2) {
+          const h = den[i], p = ((s + h.d) / h.t) % 1, rong = h.w * (nho ? .85 : 1) * (1.1 - .35 * p);
+          ve1(DEN, (h.l + h.lac * 2 * Math.sin(s * .5 + h.pha) + .04 * (p - .5)) * w, (.82 - .9 * p) * c, rong, rong * 1.333,
+            dem * Math.min(1, p * 7, (1 - p) * 5) * (.86 + .14 * Math.sin(s * 7 + h.pha)), .06 * Math.sin(s * .8 + h.pha));
+        }
+        return;
+      }
       troi(bk, nho ? 8 : 12, BOKEH, .7);
       troi(bui, nho ? 9 : 14, BUI, .5);
       for (let i = 0; i < (nho ? 18 : 40); i += it2) {
@@ -1340,9 +1375,29 @@ const KIM = {"danang": "data:image/webp;base64,UklGRk4rAABXRUJQVlA4WAoAAAAQAAAAS
     };
     let tb = 16;
     const goi = () => { if (!chay) { chay = true; truoc = 0; requestAnimationFrame(khung); } };
-    new MutationObserver(() => { if (document.body.classList.contains('sang')) tre = performance.now(); else goi(); }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
     addEventListener('resize', co);
     co(); goi();
+    const [tc, gt] = tamVe(1, 1); tc.id = 'tia-cham'; tc.hidden = true; tc.setAttribute('aria-hidden', 'true'); document.body.append(tc);
+    let tia = [], dang = false, cu = 0;
+    const veTia = now => {
+      const dt = Math.min(.05, (now - cu) / 1000); cu = now;
+      gt.clearRect(0, 0, tc.width, tc.height); gt.globalCompositeOperation = 'lighter';
+      tia = tia.filter(t => (t.tuoi += dt) < t.doi);
+      for (const t of tia) {
+        t.vy += 260 * dt; t.vx *= 1 - 2.2 * dt; t.vy *= 1 - 2.2 * dt; t.x += t.vx * dt; t.y += t.vy * dt;
+        const k = 1 - t.tuoi / t.doi, r = t.r * (.4 + .6 * k);
+        gt.globalAlpha = k; gt.drawImage(BUI, t.x - r, t.y - r, 2 * r, 2 * r);
+      }
+      if (tia.length) requestAnimationFrame(veTia); else { dang = false; tc.hidden = true; }
+    };
+    addEventListener('pointerdown', e => {
+      if (tc.width !== innerWidth || tc.height !== innerHeight) { tc.width = innerWidth; tc.height = innerHeight; }
+      for (let i = 0; i < 18 && tia.length < 90; i++) {
+        const a = i / 18 * 6.2832 + ngau(-.2, .2), v = ngau(60, 230);
+        tia.push({ x: e.clientX, y: e.clientY, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 40, r: ngau(3, 8), tuoi: 0, doi: ngau(.45, .9) });
+      }
+      if (!dang) { dang = true; tc.hidden = false; cu = performance.now(); requestAnimationFrame(veTia); }
+    }, { capture: true, passive: true });
   };
   catHoa();
 
