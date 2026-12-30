@@ -7,8 +7,10 @@ Tiếng pháo hoa: bản thu thật, giấy phép CC0 (dùng tự do, không c�
   các tiếng nổ thật cùng tiếng lách tách thật, ghép thêm tiếng phóng từ ống pháo, âm trầm ngực,
   đầu nổ giòn, tiếng rít bay lên, âm vang bầu trời hai kênh và các hiệu ứng theo từng loại pháo
   (lách tách, xì vàng liễu/thác, chớp, chéo, ong vo ve, pháo kép) trong tieng.js / index.html.
-Nhạc nền đang có (am/nhac-tet.mp3): giai điệu và âm thanh do nhac-tet.js tạo ra, không lấy của ai.
+Nhạc nền đang có (am/nhac-tet.m4a): đoạn đầu (khoảng 6 phút 13 giây) cắt từ tệp nhac.m4a do chủ trang cung cấp.
+Chưa rõ tác giả và giấy phép của bản nhạc.
 Tiếng giấy, thiệp, lửa: tieng.js tự tạo.
 
-Muốn đổi nhạc: chép đè tệp mp3 khác lên am/nhac-tet.mp3, giữ nguyên tên. Trang tự cân độ to và tự phát lặp.
+Muốn đổi nhạc: chép đè tệp m4a khác lên am/nhac-tet.m4a, giữ nguyên tên. Trang tự phát lặp.
+To nhỏ quá thì chỉnh NHAC_CAN trong index.html.
 Nếu bài mới đòi ghi nguồn thì thêm tên bài và tác giả vào đây.

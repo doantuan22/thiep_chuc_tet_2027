@@ -337,8 +337,8 @@ window.PHAO = {
 /* =====================================================================
    ÂM THANH
 
-   MUỐN ĐỔI NHẠC NỀN: chép đè tệp mp3 bạn thích lên am/nhac-tet.mp3 (giữ nguyên tên), xong.
-   Dài ngắn, to nhỏ thế nào cũng được: trang tự cân độ to và tự phát lại từ đầu khi hết bài.
+   MUỐN ĐỔI NHẠC NỀN: chép đè tệp m4a (hoặc mp3) bạn thích lên am/nhac-tet.m4a (giữ nguyên tên), xong.
+   Dài ngắn, to nhỏ thế nào cũng được: trang tự phát lại từ đầu khi hết bài. Bài mới nghe to hay nhỏ quá thì chỉnh NHAC_CAN.
 
    NHAC_LUONG: to nhỏ nhạc nền (0 tới 1), 0 là không có nhạc.
    AM_LUONG: to nhỏ tiếng động (pháo hoa, giấy, rồng phun lửa, thiệp).
@@ -348,7 +348,7 @@ window.PHAO = {
    Tiếng pháo hoa ghép từ bản thu thật (CC0, từ Freesound) với âm trầm ngực, tiếng phóng, rít, lách tách, xì vàng và độ vang bầu trời.
    Tiếng giấy, thiệp và lửa do máy tự tạo.
    ===================================================================== */
-const AM_LUONG = .8, NHAC_LUONG = .7, TAT_SAN = false, TEP_NHAC = 'am/nhac-tet.mp3';
+const AM_LUONG = .8, NHAC_LUONG = .7, TAT_SAN = false, TEP_NHAC = 'am/nhac-tet.m4a', NHAC_CAN = .67;
 window.TIENG = (() => {
   const SR = 32000, LAC = window.AudioContext || window.webkitAudioContext;
   /* ---------- xưởng tạo tiếng: chạy ở luồng phụ để hình không khựng, không được thì chạy ngay tại trang ---------- */
@@ -680,28 +680,21 @@ window.TIENG = (() => {
       }
     } catch {}
   };
-  let hoi = null, cong = null, muc = null, ne0 = null, the = null, theChay = false, noiMach = false, canh = 1, can = 1;
-  const layNhac = () => hoi ||= (async () => { // tải trước; mở thẳng tệp trên máy thì trình duyệt không cho tải kiểu này, khi đó thẻ audio tự đọc tệp
-    let src = TEP_NHAC;
-    try {
-      const r = await fetch(TEP_NHAC); if (!r.ok) throw 0; const b = await r.arrayBuffer(); src = URL.createObjectURL(new Blob([b], { type: 'audio/mpeg' })); noiMach = true;
-      try { // đo độ to của bài để bài nào cũng vừa tai
-        const O = window.OfflineAudioContext || window.webkitOfflineAudioContext, d = (await giaiMa(new O(1, 1, 8000), b)).getChannelData(0); let e = 0, n = 0; for (let i = 0; i < d.length; i += 3) if (Math.abs(d[i]) > .004) { e += d[i] * d[i]; n++; }
-        if (n) can = kep(.125 / Math.sqrt(e / n), .3, 2.2);
-      } catch {}
-    } catch {}
-    try { the = new Audio(); the.loop = true; the.preload = 'auto'; the.src = src; } catch { the = null; }
+  let cong = null, muc = null, ne0 = null, the = null, theChay = false, noiMach = false, canh = 1;
+  const layNhac = () => { // phát theo luồng: nghe tới đâu tải tới đó, không tải cả bài rồi giải mã (nhẹ máy, nhạc lên nhanh); mở thẳng tệp trên máy thì để thẻ audio tự phát
+    if (the) return;
+    try { the = new Audio(); the.loop = true; the.preload = 'auto'; the.src = TEP_NHAC; noiMach = location.protocol !== 'file:'; } catch { the = null; }
     if (chay()) batNhac();
-  })();
+  };
   const batNhac = () => {
     if (!NHAC_LUONG || !ctx || !the || theChay) return;
     try {
       if (noiMach && !the.noi) { the.noi = ctx.createMediaElementSource(the); the.noi.connect(muc); muc.gain.value = 0; }
-      if (noiMach) muc.gain.setTargetAtTime(NHAC_LUONG * canh * can, ctx.currentTime + .05, .4); else { the.volume = kep(NHAC_LUONG * canh, 0, 1); the.muted = tat; }
+      if (noiMach) muc.gain.setTargetAtTime(NHAC_LUONG * canh * NHAC_CAN, ctx.currentTime + .05, .4); else { the.volume = kep(NHAC_LUONG * canh, 0, 1); the.muted = tat; }
       theChay = true; const p = the.play(); p && p.catch(() => { theChay = false; }); // chưa được phép thì lần chạm sau thử lại
     } catch { theChay = false; }
   };
-  const nhac = (to, cham = .6) => { canh = to; try { if (muc && theChay && noiMach) muc.gain.setTargetAtTime(NHAC_LUONG * to * can, ctx.currentTime, cham); if (the && !noiMach) the.volume = kep(NHAC_LUONG * to, 0, 1); } catch {} }; // to nhỏ theo từng màn
+  const nhac = (to, cham = .6) => { canh = to; try { if (muc && theChay && noiMach) muc.gain.setTargetAtTime(NHAC_LUONG * to * NHAC_CAN, ctx.currentTime, cham); if (the && !noiMach) the.volume = kep(NHAC_LUONG * to, 0, 1); } catch {} }; // to nhỏ theo từng màn
   const ne = (tre, sau) => { try { if (!chay()) return; const t = ctx.currentTime + Math.max(0, tre); ne0.gain.setTargetAtTime(sau, t, .12); ne0.gain.setTargetAtTime(1, t + .5, .5); } catch {} }; // pháo nổ thì nhạc lùi xuống một chút rồi trở lại
   const thoiNe = () => { try { const t = ctx.currentTime; ne0.gain.cancelScheduledValues(t); ne0.gain.setTargetAtTime(1, t, .3); } catch {} };
   const dat = () => { try { const t = ctx.currentTime; ra.gain.setTargetAtTime(tat ? 0 : AM_LUONG, t, .05); cong.gain.setTargetAtTime(tat ? 0 : 1, t, .08); } catch {} if (the && !noiMach) the.muted = tat; bao(); };
