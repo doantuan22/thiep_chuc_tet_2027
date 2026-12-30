@@ -496,23 +496,23 @@ window.TIENG = (() => {
       if (!chay()) treo ||= performance.now();
       const now = ctx.currentTime;
       dangPhat = dangPhat.filter(q => q.het > now);
-      const cung = dangPhat.filter(q => q.nhom === nhom);
-      if (cung.length >= (nhom === 'troi' ? 26 : 34)) { // không để quá nhiều tiếng chồng nhau
-        if (nhom !== 'troi') return;
-        const cu = cung[0];
-        if (cu) { cu.g.gain.setTargetAtTime(0, now, .03); cu.s.stop(now + .12); cu.het = 0; }
-      }
       const m = mau[ten];
       if (!m.dem) { m.dem = ctx.createBuffer(m.length, m[0].length, SR); m.forEach((d, i) => m.dem.getChannelData(i).set(d)); }
       const rate = kep(Number.isFinite(nhanh) ? nhanh : 1, .4, 2.5), gain = kep(Number.isFinite(to) ? to : 1, 0, 1.5);
-      const s = ctx.createBufferSource(), g = ctx.createGain(), p = ctx.createStereoPanner?.(), t = now + Math.max(0, Number.isFinite(tre) ? tre : 0);
+      const s = ctx.createBufferSource(), g = ctx.createGain(), p = ctx.createStereoPanner?.(), t = now + Math.max(0, Number.isFinite(tre) ? tre : 0), het = t + m.dem.duration / rate;
+      // chỉ đếm những tiếng thật sự đang kêu cùng lúc: tiếng hẹn sau vài giây chưa chiếm chỗ
+      const cung = dangPhat.filter(q => q.nhom === nhom && q.tu <= t && q.het > t);
+      if (cung.length >= (nhom === 'troi' ? 26 : 34)) { // không để quá nhiều tiếng chồng nhau
+        if (nhom !== 'troi') return;
+        const cu = cung.reduce((x, y) => y.tu < x.tu ? y : x); cu.g.gain.setTargetAtTime(0, t, .03); cu.s.stop(t + .12); cu.het = t;
+      }
       s.buffer = m.dem; s.playbackRate.value = rate; g.gain.value = gain;
       if (loc > 0 && loc < 15000 && ctx.createBiquadFilter) {
         const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = kep(loc, 400, 18000); f.Q.value = .65;
         s.connect(f); f.connect(g);
       } else s.connect(g);
       if (p) { p.pan.value = kep(Number.isFinite(lech) ? lech : 0, -1, 1); g.connect(p); p.connect(ra); } else g.connect(ra);
-      s.start(t); dangPhat.push({ s, g, nhom, het: t + m.dem.duration / rate });
+      s.start(t); dangPhat.push({ s, g, nhom, tu: t, het });
     } catch {}
   };
   const im = nhom => { // cảnh bị bỏ qua thì tiếng của cảnh đó cũng tắt êm
@@ -1091,7 +1091,7 @@ const KIM = {"danang": "data:image/webp;base64,UklGRk4rAABXRUJQVlA4WAoAAAAQAAAAS
       if (!tieng) return;
       const W = Math.max(1, w), mo = Number.isFinite(q.mo) ? kep(q.mo, .1, 1.2) : 1, len = Number.isFinite(q.len) ? Math.max(0, q.len) : .9;
       const co = kep((Number.isFinite(q.r) ? q.r : T.chuan()) / Math.max(40, T.chuan()), .3, 1.6);
-      const xa = kep(1.25 - .75 * co - .25 * (1 - mo), 0, 1); // nhỏ và mờ thì coi như xa hơn
+      const xa = kep(1.25 - .75 * co + .25 * (1 - mo), 0, 1); // nhỏ và mờ thì coi như xa hơn
       const treAm = .035 + .155 * xa, locHz = Math.round(11500 - 8500 * xa); // âm thanh tới trễ và dịu dải cao theo khoảng cách
       const to = T.to * (.36 + .64 * Math.min(1, co)) * mo * (.75 + .25 * mo);
       const lech = kep(((Number.isFinite(q.x) ? q.x : W * .5) / W - .5) * 1.15, -.88, .88);
