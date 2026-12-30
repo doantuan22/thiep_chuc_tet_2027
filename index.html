@@ -750,16 +750,16 @@ const KIM = {"danang": "data:image/webp;base64,UklGRlAhAABXRUJQVlA4WAoAAAAQAAAAS
 
   /* Có lỗi gì thì vẫn đọc được đủ lời chúc, không bao giờ để màn hình trống. */
   let xong = false;
-  const banDon = () => {
+  const banDon = loi => { // thêm #loi vào cuối địa chỉ trang để xem lỗi gì
     if (xong) return;
     xong = true;
     document.body.className = 'sang';
     document.body.innerHTML = `<div class="don"><h1>Chào năm mới 2027</h1>${THIEP.map(t =>
-      `<h2>Một đêm ${tron(t.ten)}</h2>${t.loi.map(l => `<p>${tron(l)}</p>`).join('')}`).join('')}<p>${tron(NGUOI_GUI)}</p></div>`;
+      `<h2>Một đêm ${tron(t.ten)}</h2>${t.loi.map(l => `<p>${tron(l)}</p>`).join('')}`).join('')}<p>${tron(NGUOI_GUI)}</p>${location.hash === '#loi' ? `<p>${tron(loi && (loi.stack || loi.message) || loi)}</p>` : ''}</div>`;
   };
-  addEventListener('error', e => { if (e.error) banDon(); });
+  addEventListener('error', e => { if (e.error) banDon(e.error); });
   const DUNG = Symbol('dung'), boDo = e => e === DUNG || e?.name === 'AbortError'; // hiệu ứng bị bỏ dở giữa chừng, không phải lỗi
-  addEventListener('unhandledrejection', e => { if (!boDo(e.reason)) banDon(); });
+  addEventListener('unhandledrejection', e => { if (!boDo(e.reason)) banDon(e.reason); });
 
   /* =====================================================================
      Sáu cảnh đêm là ảnh dựng 3D trong thư mục anh/.
@@ -1424,7 +1424,10 @@ const KIM = {"danang": "data:image/webp;base64,UklGRlAhAABXRUJQVlA4WAoAAAAQAAAAS
     let ten = '', K = null, t0 = 0, tat = 0, dang = false, truoc = 0, cham = 16, nhe = mayYeu, tl = 1, w = 1, c = 1;
     const kho2 = [], phu = j => (a, b) => { const q = kho2[j] || (kho2[j] = tam(1, 1)); a = Math.max(2, a); b = Math.max(2, b); if (q[0].width !== a || q[0].height !== b) { q[0].width = a; q[0].height = b; } return q; };
     const co = () => { tl = Math.min(devicePixelRatio || 1, nhe ? 1 : 1.35, Math.sqrt((nhe ? 9e5 : 1.7e6) / (w * c))); cv.width = Math.max(1, Math.round(w * tl)); cv.height = Math.max(1, Math.round(c * tl)); };
-    const ve = s => {
+    const ve = s => { // chỉ là trang trí: lỗi thì tắt hiệu ứng, không để ảnh hưởng tới cả trang
+      try { ve1(Math.max(0, s)); } catch (e) { console.warn('hiệu ứng riêng', ten, e); ten = ''; cv.remove(); }
+    };
+    const ve1 = s => {
       g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.clearRect(0, 0, cv.width, cv.height);
       RIENG[ten](g, s, K, HAT[ten][nhe ? 1 : 0]);
     };
@@ -1898,7 +1901,7 @@ const KIM = {"danang": "data:image/webp;base64,UklGRlAhAABXRUJQVlA4WAoAAAAQAAAAS
     await quaPho(id);
     await raSan(id, true);
   };
-  const khoiDong = () => batDau().catch(e => { if (!boDo(e)) { console.error(e); banDon(); } });
+  const khoiDong = () => batDau().catch(e => { if (!boDo(e)) { console.error(e); banDon(e); } });
   const boQua = () => {
     const id = ++luot;
     troi.xoa(); tieng && tieng.im('giay');
