@@ -694,7 +694,7 @@ window.TIENG = (() => {
     } catch { ctx = null; }
     bao();
   };
-  document.addEventListener('visibilitychange', () => { try { if (!ctx) return; const r = document.hidden ? ctx.suspend() : ctx.resume(); r && r.catch && r.catch(() => {}); if (the && theChay) document.hidden ? the.pause() : the.play().catch(() => {}); } catch {} });
+  document.addEventListener('visibilitychange', () => { try { if (!ctx) return; const r = document.hidden ? ctx.suspend() : ctx.resume(); r && r.catch && r.catch(() => {}); if (the && theChay) document.hidden ? the.pause() : the.play().catch(() => { theChay = false; }); /* bị từ chối thì lần chạm sau thử lại */ } catch {} });
   if (LAC) { lam(); if (NHAC_LUONG) setTimeout(layNhac, 1200); }
   return { co: !!LAC, mo, phat, im, chay, nhac, ne, thoiNe, thieuNhac: () => !!NHAC_LUONG && !!the && !theChay, tat: () => tat, doi: () => { tat = !tat; if (!tat) mo(); dat(); }, khi: f => { bao = f; f(); }, tre: () => Math.min(.12, ctx?.outputLatency || 0), XUONG, SR, mau };
 })();
@@ -1280,6 +1280,7 @@ const KIM = {"danang": "data:image/webp;base64,UklGRk4rAABXRUJQVlA4WAoAAAAQAAAAS
         const cao = ten.startsWith('canh') ? 1.35 : 1;
         for (const mo of [0, .5, 1]) {
           const [c, x] = tamVe(64, Math.round(64 * cao)), k = Math.min(c.width / im.width, c.height / im.height);
+          if (!x) return; // hết bộ nhớ canvas: thôi không vẽ hoa
           if (mo) x.filter = `blur(${mo * 3}px)`;
           x.drawImage(im, (c.width - im.width * k) / 2, (c.height - im.height * k) / 2, im.width * k, im.height * k);
           sprite[ten + mo] = c;
@@ -1390,7 +1391,7 @@ const KIM = {"danang": "data:image/webp;base64,UklGRk4rAABXRUJQVlA4WAoAAAAQAAAAS
       }
       if (tia.length) requestAnimationFrame(veTia); else { dang = false; tc.hidden = true; }
     };
-    addEventListener('pointerdown', e => {
+    if (gt) addEventListener('pointerdown', e => {
       if (tc.width !== innerWidth || tc.height !== innerHeight) { tc.width = innerWidth; tc.height = innerHeight; }
       for (let i = 0; i < 18 && tia.length < 90; i++) {
         const a = i / 18 * 6.2832 + ngau(-.2, .2), v = ngau(60, 230);
@@ -1399,7 +1400,7 @@ const KIM = {"danang": "data:image/webp;base64,UklGRk4rAABXRUJQVlA4WAoAAAAQAAAAS
       if (!dang) { dang = true; tc.hidden = false; cu = performance.now(); requestAnimationFrame(veTia); }
     }, { capture: true, passive: true });
   };
-  catHoa();
+  try { catHoa(); } catch {} // hoa và đèn chỉ là trang trí, lỗi thì bỏ qua chứ không xoá trang
 
   // điểm (u, v) trên ảnh rơi vào đâu trên màn hình
   const diem = (img, u, v, xp = 50) => {

@@ -378,7 +378,7 @@ window.TIENG = (() => {
     } catch { ctx = null; }
     bao();
   };
-  document.addEventListener('visibilitychange', () => { try { if (!ctx) return; const r = document.hidden ? ctx.suspend() : ctx.resume(); r && r.catch && r.catch(() => {}); if (the && theChay) document.hidden ? the.pause() : the.play().catch(() => {}); } catch {} });
+  document.addEventListener('visibilitychange', () => { try { if (!ctx) return; const r = document.hidden ? ctx.suspend() : ctx.resume(); r && r.catch && r.catch(() => {}); if (the && theChay) document.hidden ? the.pause() : the.play().catch(() => { theChay = false; }); } catch {} });
   if (LAC) { lam(); if (NHAC_LUONG) setTimeout(layNhac, 1200); }
   return { co: !!LAC, mo, phat, im, chay, nhac, ne, thoiNe, thieuNhac: () => !!NHAC_LUONG && !!the && !theChay, tat: () => tat, doi: () => { tat = !tat; if (!tat) mo(); dat(); }, khi: f => { bao = f; f(); }, tre: () => Math.min(.12, ctx?.outputLatency || 0), XUONG, SR, mau };
 })();
