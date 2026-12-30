@@ -1,7 +1,12 @@
 NGUỒN ÂM THANH
 
 Tiếng pháo hoa: bản thu thật, giấy phép CC0 (dùng tự do, không cần ghi nguồn), tác giả trên Freesound,
-  lấy qua gói game-sound-effects 0.2.6 (npm), gói này lọc từ bộ FSD50K. Tệp gốc ở phao-goc/, cách làm êm ở phao-xa.py.
+  lấy qua gói game-sound-effects 0.2.6 (npm), gói này lọc từ bộ FSD50K.
+  Ba tệp gốc trong phao-goc/ (firework-2.mp3, firework-3.mp3, firework-4.mp3) được nhúng trực tiếp
+  vào window.PHAO bằng ma-dung/ma-dung-am-thanh/phao-xa.py. Khi phát, trình duyệt giải mã và tách
+  các tiếng nổ thật cùng tiếng lách tách thật, ghép thêm tiếng phóng từ ống pháo, âm trầm ngực,
+  đầu nổ giòn, tiếng rít bay lên, âm vang bầu trời hai kênh và các hiệu ứng theo từng loại pháo
+  (lách tách, xì vàng liễu/thác, chớp, chéo, ong vo ve, pháo kép) trong tieng.js / index.html.
 Nhạc nền đang có (am/nhac-tet.mp3): giai điệu và âm thanh do nhac-tet.js tạo ra, không lấy của ai.
 Tiếng giấy, thiệp, lửa: tieng.js tự tạo.
 
