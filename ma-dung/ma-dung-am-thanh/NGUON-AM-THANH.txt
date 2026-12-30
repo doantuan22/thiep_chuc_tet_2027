@@ -1,0 +1,9 @@
+NGUỒN ÂM THANH
+
+Tiếng pháo hoa: bản thu thật, giấy phép CC0 (dùng tự do, không cần ghi nguồn), tác giả trên Freesound,
+  lấy qua gói game-sound-effects 0.2.6 (npm), gói này lọc từ bộ FSD50K. Tệp gốc ở phao-goc/, cách làm êm ở phao-xa.py.
+Nhạc nền đang có (am/nhac-tet.mp3): giai điệu và âm thanh do nhac-tet.js tạo ra, không lấy của ai.
+Tiếng giấy, thiệp, lửa: tieng.js tự tạo.
+
+Muốn đổi nhạc: chép đè tệp mp3 khác lên am/nhac-tet.mp3, giữ nguyên tên. Trang tự cân độ to và tự phát lặp.
+Nếu bài mới đòi ghi nguồn thì thêm tên bài và tác giả vào đây.
