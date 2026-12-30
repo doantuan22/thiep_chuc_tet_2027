@@ -211,7 +211,7 @@ window.TIENG = (() => {
     try {
       tho = new Worker(URL.createObjectURL(new Blob([`(async()=>{const CT=(${XUONG})(${SR},false);for(const k in CT)postMessage([k,[].concat(await CT[k]())]);postMessage(0)})()`], { type: 'text/javascript' })));
       tho.onmessage = e => { clearTimeout(hen); if (e.data) { if (!mau[e.data[0]]?.that) mau[e.data[0]] = e.data[1]; } else { tho.terminate(); tho = null; } };
-      tho.onerror = e => { e.preventDefault?.(); bo(); }; hen = setTimeout(bo, 3000);
+      tho.onerror = e => { e.preventDefault?.(); bo(); }; hen = setTimeout(bo, 8000); /* máy yếu dựng tiếng lâu hơn 3 giây, đừng vội kéo việc về luồng chính */
     } catch { tho = null; tuLam(); }
   };
   const chay = () => !!ctx && ctx.state === 'running';
@@ -271,10 +271,11 @@ window.TIENG = (() => {
         const sc = 1 / pk; for (let i = 0; i < outLen; i++) clean[i] *= sc;
         return clean;
       };
-      const vang = (mono, dur, rt60, sangHz, subAmt, subHz, crAmt, spread) => {
+      const vang = async (mono, dur, rt60, sangHz, subAmt, subHz, crAmt, spread) => { // nghỉ nhịp giữa chừng để hình không khựng
         const n = Math.round(dur * sr), dry = new Float32Array(n);
         let ph = 0, lpS = 0, lpK = 1 - Math.exp(-PI2 * 125 / sr), b1a = 0, b1b = 0, k1 = 2 * Math.sin(Math.PI * Math.min(2900, sr / 6.2) / sr), b2a = 0, b2b = 0, k2 = 2 * Math.sin(Math.PI * Math.min(5600, sr / 6.2) / sr);
         for (let i = 0; i < n; i++) {
+          if (!(i & 8191)) await nhip();
           const t = i / sr, d = i < mono.length ? mono[i] : 0;
           ph += PI2 * (subHz * (.45 + .55 * Math.exp(-t / .045))) / sr;
           lpS += lpK * (on() - lpS);
@@ -293,6 +294,7 @@ window.TIENG = (() => {
         const taps = [[.046, .24, -.75], [.074, .21, .68], [.115, .17, -.50], [.162, .14, .58], [.218, .10, -.62], [.285, .07, .42]], tN = taps.map(t => Math.round(t[0] * sr));
         const oL = new Float32Array(n), oR = new Float32Array(n), y = new Float32Array(8);
         for (let i = 0; i < n; i++) {
+          if (!(i & 8191)) await nhip();
           const v0 = dry[i]; let sum = 0;
           for (let k = 0; k < 8; k++) { const v = buf[k][idx[k]]; lp[k] += lpK2[k] * (v - lp[k]); y[k] = lp[k] * g[k]; sum += y[k]; }
           const fb = sum * .25;
@@ -318,7 +320,7 @@ window.TIENG = (() => {
       ];
       for (const [ten, g, a, b, tl, dur, rt, sang, subA, subHz, crA, sp] of congThuc) {
         if (!g) continue;
-        mau[ten] = vang(cat(g, a, b, tl), dur, rt, sang, subA, subHz, crA, sp);
+        mau[ten] = await vang(cat(g, a, b, tl), dur, rt, sang, subA, subHz, crA, sp);
         await nhip();
       }
       // ghép lách tách thật từ firework-2.mp3 (3.16..4.86s) vào các biến thể lap1..3

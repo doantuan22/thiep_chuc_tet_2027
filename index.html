@@ -527,7 +527,7 @@ window.TIENG = (() => {
     try {
       tho = new Worker(URL.createObjectURL(new Blob([`(async()=>{const CT=(${XUONG})(${SR},false);for(const k in CT)postMessage([k,[].concat(await CT[k]())]);postMessage(0)})()`], { type: 'text/javascript' })));
       tho.onmessage = e => { clearTimeout(hen); if (e.data) { if (!mau[e.data[0]]?.that) mau[e.data[0]] = e.data[1]; } else { tho.terminate(); tho = null; } };
-      tho.onerror = e => { e.preventDefault?.(); bo(); }; hen = setTimeout(bo, 3000);
+      tho.onerror = e => { e.preventDefault?.(); bo(); }; hen = setTimeout(bo, 8000); /* máy yếu dựng tiếng lâu hơn 3 giây, đừng vội kéo việc về luồng chính */
     } catch { tho = null; tuLam(); }
   };
   const chay = () => !!ctx && ctx.state === 'running';
@@ -587,10 +587,11 @@ window.TIENG = (() => {
         const sc = 1 / pk; for (let i = 0; i < outLen; i++) clean[i] *= sc;
         return clean;
       };
-      const vang = (mono, dur, rt60, sangHz, subAmt, subHz, crAmt, spread) => {
+      const vang = async (mono, dur, rt60, sangHz, subAmt, subHz, crAmt, spread) => { // nghỉ nhịp giữa chừng để hình không khựng
         const n = Math.round(dur * sr), dry = new Float32Array(n);
         let ph = 0, lpS = 0, lpK = 1 - Math.exp(-PI2 * 125 / sr), b1a = 0, b1b = 0, k1 = 2 * Math.sin(Math.PI * Math.min(2900, sr / 6.2) / sr), b2a = 0, b2b = 0, k2 = 2 * Math.sin(Math.PI * Math.min(5600, sr / 6.2) / sr);
         for (let i = 0; i < n; i++) {
+          if (!(i & 8191)) await nhip();
           const t = i / sr, d = i < mono.length ? mono[i] : 0;
           ph += PI2 * (subHz * (.45 + .55 * Math.exp(-t / .045))) / sr;
           lpS += lpK * (on() - lpS);
@@ -609,6 +610,7 @@ window.TIENG = (() => {
         const taps = [[.046, .24, -.75], [.074, .21, .68], [.115, .17, -.50], [.162, .14, .58], [.218, .10, -.62], [.285, .07, .42]], tN = taps.map(t => Math.round(t[0] * sr));
         const oL = new Float32Array(n), oR = new Float32Array(n), y = new Float32Array(8);
         for (let i = 0; i < n; i++) {
+          if (!(i & 8191)) await nhip();
           const v0 = dry[i]; let sum = 0;
           for (let k = 0; k < 8; k++) { const v = buf[k][idx[k]]; lp[k] += lpK2[k] * (v - lp[k]); y[k] = lp[k] * g[k]; sum += y[k]; }
           const fb = sum * .25;
@@ -634,7 +636,7 @@ window.TIENG = (() => {
       ];
       for (const [ten, g, a, b, tl, dur, rt, sang, subA, subHz, crA, sp] of congThuc) {
         if (!g) continue;
-        mau[ten] = vang(cat(g, a, b, tl), dur, rt, sang, subA, subHz, crA, sp);
+        mau[ten] = await vang(cat(g, a, b, tl), dur, rt, sang, subA, subHz, crA, sp);
         await nhip();
       }
       // ghép lách tách thật từ firework-2.mp3 (3.16..4.86s) vào các biến thể lap1..3
@@ -1513,8 +1515,9 @@ const KIM = {"danang": "data:image/webp;base64,UklGRk4rAABXRUJQVlA4WAoAAAAQAAAAS
   document.querySelector('#lich-nho .to').innerHTML = matTo(NAM_MOI);
   const cacThe = [...luoi.children], nut = [...document.querySelectorAll('.nut')];
   let vt = GIUA, chuyen = 0;
-  const cho6 = i => { // chỗ của tấm thứ i trên quạt
-    const g = cacThe[0].offsetWidth || 240, d = i - vt, a = Math.abs(d), R = g * 5.2;
+  const rongThe = () => cacThe[0].offsetWidth || 240; // đọc một lần cho cả quạt, đọc xen giữa lúc ghi kiểu thì trình duyệt phải dàn lại trang
+  const cho6 = (i, g) => { // chỗ của tấm thứ i trên quạt
+    const d = i - vt, a = Math.abs(d), R = g * 5.2;
     const buoc = innerWidth > innerHeight ? Math.min(g * .66, (innerWidth - g) / 5.1) : g * .9, r = Math.asin(kep(buoc / R)) * d;
     return { x: Math.sin(r) * R, y: (1 - Math.cos(r)) * R, r: r * 57.3, s: 1.04 - .15 * muot(a) - .03 * Math.max(0, a - 1), t: .42 * muot(a) + .10 * kep(a - 1), z: 50 - Math.round(a * 8), d };
   };
@@ -1526,7 +1529,8 @@ const KIM = {"danang": "data:image/webp;base64,UklGRk4rAABXRUJQVlA4WAoAAAAQAAAAS
   };
   const xep = () => {
     const giua = kep(Math.round(vt), 0, N - 1);
-    cacThe.forEach((li, i) => { const q = cho6(i); datThe(li, q); li.classList.toggle('giua', i === giua); li.style.setProperty('--sx', `${(50 - q.d * 90).toFixed(0)}%`); });
+    const g = rongThe();
+    cacThe.forEach((li, i) => { const q = cho6(i, g); datThe(li, q); li.classList.toggle('giua', i === giua); li.style.setProperty('--sx', `${(50 - q.d * 90).toFixed(0)}%`); });
     nut.forEach((b, i) => { b.classList.toggle('day', i === giua); b.classList.toggle('xem', daMo.has(i)); });
   };
   const den = i => new Promise(ok => { // đưa tấm i vào giữa
@@ -1603,8 +1607,9 @@ const KIM = {"danang": "data:image/webp;base64,UklGRk4rAABXRUJQVlA4WAoAAAAQAAAAS
       luoi.classList.add('bay-ra');
       for (let i = 0; i < N; i++) { keu('vut', { to: .19, tre: .18 + i * .0945, nhanh: ngau(1, 1.25), lech: -.4 + i * .1 }); keu('tach', { to: .26, tre: 2.7 * (.42 + i * .035 + .15), nhanh: .9 + i * .05, lech: (i - GIUA) * .22 }); }
       keu('xoe', { to: .64, tre: .97 });
+      const gQuat = rongThe();
       await chay(2700, id, p => cacThe.forEach((li, i) => { // bay ra từ cuốn lịch, úp lưng, chụm thành xấp rồi xòe quạt và lật mặt
-        const q = cho6(i), ra = muot((p - i * .035) / .36), xoe = muot((p - .36 - Math.abs(i - GIUA) * .02) / .42), lat = muot((p - .42 - i * .035) / .32);
+        const q = cho6(i, gQuat), ra = muot((p - i * .035) / .36), xoe = muot((p - .36 - Math.abs(i - GIUA) * .02) / .42), lat = muot((p - .42 - i * .035) / .32);
         const X = x0 * (1 - ra) + (i - GIUA) * 3 * ra, Y = y0 * (1 - ra) - Math.sin(ra * Math.PI) * innerHeight * .10 - (i - GIUA) * 2 * ra, S = s0 + (.86 - s0) * ra;
         datThe(li, { x: X + (q.x - X) * xoe, y: Y + (q.y - Y) * xoe, r: (1 - ra) * -24 + ((i - GIUA) * 1.6 * ra) * (1 - xoe) + q.r * xoe, s: S + (q.s - S) * xoe, t: q.t * xoe, z: lat > .5 ? q.z : 40 + i }, 180 * (1 - lat));
         li.style.opacity = kep((p - i * .035) * 14);
