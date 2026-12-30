@@ -663,7 +663,7 @@ window.TIENG = (() => {
   let cong = null, muc = null, ne0 = null, the = null, theChay = false, noiMach = false, canh = 1;
   const layNhac = () => { // phát theo luồng: nghe tới đâu tải tới đó, không tải cả bài rồi giải mã (nhẹ máy, nhạc lên nhanh); mở thẳng tệp trên máy thì để thẻ audio tự phát
     if (the) return;
-    try { the = new Audio(); the.loop = true; the.preload = 'auto'; the.src = TEP_NHAC; noiMach = location.protocol !== 'file:'; } catch { the = null; }
+    try { the = new Audio(); the.loop = true; the.preload = 'auto'; the.onerror = () => { theChay = false; }; the.src = TEP_NHAC; noiMach = location.protocol !== 'file:'; } catch { the = null; }
     if (chay()) batNhac();
   };
   const batNhac = () => {
@@ -671,6 +671,7 @@ window.TIENG = (() => {
     try {
       if (noiMach && !the.noi) { the.noi = ctx.createMediaElementSource(the); the.noi.connect(muc); muc.gain.value = 0; }
       if (noiMach) muc.gain.setTargetAtTime(NHAC_LUONG * canh * NHAC_CAN, ctx.currentTime + .05, .4); else { the.volume = kep(NHAC_LUONG * canh, 0, 1); the.muted = tat; }
+      if (the.error) the.load(); // đứt mạng giữa chừng thì tải lại
       theChay = true; const p = the.play(); p && p.catch(() => { theChay = false; }); // chưa được phép thì lần chạm sau thử lại
     } catch { theChay = false; }
   };
@@ -1315,7 +1316,7 @@ const KIM = {"danang": "data:image/webp;base64,UklGRk4rAABXRUJQVlA4WAoAAAAQAAAAS
     }
     const den = Array.from({ length: 10 }, (_, i) => {
       const r = k => hat(1300 + i * 19 + k), xa = r(1);
-      return { l: (i % 2 ? .02 + .34 * r(2) : .64 + .34 * r(2)), w: 28 + 40 * xa * xa, t: 46 - 22 * xa, d: 46 * r(3), lac: .006 + .014 * r(4), pha: 6.28 * r(5) };
+      return { l: (i % 4 < 2 ? .02 + .34 * r(2) : .64 + .34 * r(2)), w: 28 + 40 * xa * xa, t: 46 - 22 * xa, d: 46 * r(3), lac: .006 + .014 * r(4), pha: 6.28 * r(5) };
     });
     const sao = Array.from({ length: 34 }, (_, i) => {
       const r = k => hat(1700 + i * 23 + k);
@@ -1335,6 +1336,7 @@ const KIM = {"danang": "data:image/webp;base64,UklGRk4rAABXRUJQVlA4WAoAAAAQAAAAS
       g.globalAlpha = a; g.drawImage(im, -rong / 2, -cao / 2, rong, cao);
     };
     const khung = now => {
+      if (!cv.isConnected) return; // trang đã chuyển sang bản đơn giản
       requestAnimationFrame(khung);
       if (truoc && now - truoc < 15) return; // màn 120-144 Hz chỉ cần vẽ 60 khung
       const dt = truoc ? Math.min(80, now - truoc) : 16, sang = document.body.classList.contains('sang');
@@ -1391,6 +1393,7 @@ const KIM = {"danang": "data:image/webp;base64,UklGRk4rAABXRUJQVlA4WAoAAAAQAAAAS
       }
       if (tia.length) requestAnimationFrame(veTia); else { dang = false; tc.hidden = true; }
     };
+    addEventListener('resize', () => { tia = []; });
     if (gt) addEventListener('pointerdown', e => {
       if (tc.width !== innerWidth || tc.height !== innerHeight) { tc.width = innerWidth; tc.height = innerHeight; }
       for (let i = 0; i < 18 && tia.length < 90; i++) {
