@@ -118,6 +118,30 @@ body.sang .dua,body.sang .dua .tua{animation-play-state:paused}
 #xe:active{cursor:grabbing}
 .vun{position:absolute;z-index:2;left:50%;top:3.4em;background:var(--giay);pointer-events:none}
 
+/* ---------- đếm ngược giao thừa: ba cuốn lịch bloc giờ, phút, giây; 10 giây cuối chỉ còn cuốn giây ---------- */
+#dem-nguoc{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(7*var(--vh)) 14px calc(5*var(--vh));text-align:center;--e:min(1.46vw,calc(1.5*var(--vh)),12.5px);--lon:1.5}
+@media(max-aspect-ratio:1/1){#dem-nguoc{--lon:2.25}}
+.bo-dem{display:flex;gap:calc(var(--e)*1.4)}
+.bo-dem .lich{flex:none;font-size:var(--e);transition:transform .9s var(--em),opacity .6s}
+.bo-dem .bia-lich::after{animation:none}
+.bo-dem .mat-to{padding-top:2.3em}
+.bo-dem .mat-to .thu{font-size:3.3em;line-height:1.1}
+.bo-dem .giay .so{color:var(--do)}
+.bo-dem .roi{z-index:2;pointer-events:none;box-shadow:0 .3em .8em #1a040833}
+.chu-dem{margin-top:calc(var(--e)*4.2);min-height:124px;transition:opacity .5s}
+.chu-dem h2{margin:0;font:500 clamp(28px,min(8.4vw,6*var(--vh)),50px)/1.15 var(--khac);color:var(--trung);text-shadow:0 1px 2px #140306cc,0 0 22px #ffbe6270,0 0 46px #d3202b77}
+.chu-dem p{margin:8px auto 0;max-width:23em;font-size:16px;line-height:1.5;color:var(--nhat);text-shadow:0 1px 2px #140306cc;text-wrap:balance}
+#nhac-cho{margin-top:18px}
+/* 10 giây cuối */
+.cuoi .bo-dem .lich:not(.giay){opacity:0;transform:scale(.8)}
+.cuoi .bo-dem .giay{transform:translate(calc(-20em - var(--e)*1.4),2em) scale(var(--lon))}
+.cuoi .chu-dem{opacity:0;pointer-events:none}
+/* đúng 0 giờ */
+.no .bo-dem .lich{opacity:0!important;transition:opacity .25s}
+.mung{position:absolute;left:0;right:0;top:calc(36*var(--vh));transform:translateY(-50%);margin:0;pointer-events:none;color:var(--trung);filter:drop-shadow(0 2px 3px #140306cc) drop-shadow(0 0 26px #d3202b99)}
+.mung span{display:block;font:italic 500 clamp(30px,min(9vw,8*var(--vh)),66px)/1.15 var(--khac)}
+.mung b{display:block;font:800 clamp(96px,min(33vw,34*var(--vh)),270px)/.95 var(--tua);letter-spacing:-.02em;background:linear-gradient(#fff6d8 12%,#f8cd6d 46%,#e09a35 74%,#ffdf98);-webkit-background-clip:text;background-clip:text;color:transparent}
+
 /* ---------- nút: một bộ, cùng khung góc khoét như bìa thiệp ----------
    --khung-vang: nút chính trên trang lịch. --khung-do: nút chính trong thiệp. --khung-nen: nút phụ, chỉ một nét chỉ vàng. */
 .nut-khung{--khung-vang:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='g' x2='0' y2='1'%3E%3Cstop stop-color='%23f6cf7e'/%3E%3Cstop offset='1' stop-color='%23e6a94a'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M48 2H132A46 46 0 0 0 178 48V132A46 46 0 0 0 132 178H48A46 46 0 0 0 2 132V48A46 46 0 0 0 48 2Z' fill='url%28%23g%29' fill-opacity='1' stroke='%23c98a34' stroke-width='2.5'/%3E%3Cpath d='M58.7 14H121.3A58 58 0 0 0 166 58.7V121.3A58 58 0 0 0 121.3 166H58.7A58 58 0 0 0 14 121.3V58.7A58 58 0 0 0 58.7 14Z' fill='none' stroke='%239c1c1c' stroke-width='2.6'/%3E%3C/svg%3E");--khung-do:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='g' x2='0' y2='1'%3E%3Cstop stop-color='%239c1519'/%3E%3Cstop offset='1' stop-color='%2376090f'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M48 2H132A46 46 0 0 0 178 48V132A46 46 0 0 0 132 178H48A46 46 0 0 0 2 132V48A46 46 0 0 0 48 2Z' fill='url%28%23g%29' fill-opacity='1' stroke='%23f0be62' stroke-width='4'/%3E%3Cpath d='M58.7 14H121.3A58 58 0 0 0 166 58.7V121.3A58 58 0 0 0 121.3 166H58.7A58 58 0 0 0 14 121.3V58.7A58 58 0 0 0 58.7 14Z' fill='none' stroke='%23d9973f' stroke-width='2'/%3E%3C/svg%3E");--khung-nen:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cpath d='M48 2H132A46 46 0 0 0 178 48V132A46 46 0 0 0 132 178H48A46 46 0 0 0 2 132V48A46 46 0 0 0 48 2Z' fill='%2323060d' fill-opacity='0.62' stroke='%23e2ad5b' stroke-width='3.2'/%3E%3C/svg%3E");
@@ -312,6 +336,11 @@ h1{margin:0;font:500 clamp(24px,min(4.8*var(--vh),7.3vw),44px)/1.1 var(--khac);l
   <div class="nep"><i></i></div>
   <button id="xe" type="button" aria-label="Xé tờ lịch cuối cùng của năm 2026" hidden></button>
 </div>
+<section id="dem-nguoc" aria-label="Đếm ngược giao thừa" hidden>
+  <div class="bo-dem" role="timer"><div class="lich gio"><div class="bia-lich"></div><div class="xap"></div><div class="to"></div><div class="nep"><i></i></div></div><div class="lich phut"><div class="bia-lich"></div><div class="xap"></div><div class="to"></div><div class="nep"><i></i></div></div><div class="lich giay"><div class="bia-lich"></div><div class="xap"></div><div class="to"></div><div class="nep"><i></i></div></div></div>
+  <div class="chu-dem"><h2>Sắp giao thừa rồi</h2><p>Đúng 0 giờ, pháo hoa sẽ nổ ngay tại đây rồi mở cuốn lịch sang năm mới</p><button id="nhac-cho" class="nut-khung chinh" type="button" hidden>Bật nhạc chờ giao thừa</button></div>
+  <p class="mung" role="status" hidden><span>Chúc mừng năm mới</span><b>2027</b></p>
+</section>
 <p id="nhac" role="status"></p>
 <button id="boqua" class="nut-khung" type="button" hidden>Bỏ qua<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 7 5 5-5 5M13 7l5 5-5 5"/></svg></button>
 <div id="mo-cua" hidden><button type="button"><span class="nut-khung">Chạm để mở thiệp</span><small><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.600v4.800h3.300l4.500 3.700V5.900L7.300 9.600z"/><path class="song-am" d="M15.300 9.300a3.900 3.900 0 0 1 0 5.400M17.900 6.900a7.400 7.400 0 0 1 0 10.200"/></svg>Bật loa để nghe nhạc và pháo hoa</small></button></div>
@@ -342,7 +371,10 @@ h1{margin:0;font:500 clamp(24px,min(4.8*var(--vh),7.3vw),44px)/1.1 var(--khac);l
    - tranh: halong, hanoi, hue, danang, hoian, saigon
    - loi: mỗi dòng trong ngoặc là một đoạn, đoạn đầu in lớn; chữ tự co lại cho vừa trang
    NGUOI_GUI: điền tên muốn ký dưới mỗi thiệp, để trống thì không hiện.
+   GIAO_THUA: giờ hết đếm ngược, theo giờ Việt Nam. Mở trang trước giờ này thì thấy đếm ngược, sau giờ này thì vào thẳng cuốn lịch.
+   Muốn xem thử lúc giao thừa: thêm ?thu=20 vào cuối địa chỉ trang, trang sẽ đếm từ 20 giây.
    ===================================================================== */
+const GIAO_THUA = '2027-01-01T00:00:00+07:00';
 const NGUOI_GUI = 'Đoàn Anh Tuấn aka doantuanIT';
 const LOI_KET = 'Chúc mừng năm mới 2027';
 const THIEP = [
@@ -2076,9 +2108,94 @@ const KIM = {"danang": "data:image/webp;base64,UklGRlAhAABXRUJQVlA4WAoAAAAQAAAAS
     if (e.key === 'Tab' && dang >= 0) { e.preventDefault(); (tieng && document.activeElement === $('lai') ? loa : $('lai')).focus(); }
   });
 
+  /* ---------- 0. đếm ngược giao thừa ----------
+     Lần nào cũng tính lại từ đồng hồ, nên máy ngủ hay trang nằm ở thẻ khác thì quay lại vẫn đúng. */
+  const thu = /[?&]thu=(\d+)/.exec(location.search), HEN = thu ? Date.now() + kep(+thu[1], 3, 86400) * 1000 : Date.parse(GIAO_THUA);
+  const conLai = () => HEN - Date.now();
+  const demNguoc = () => new Promise(het => {
+    const khung = $('dem-nguoc'), o = ['gio', 'phut', 'giay'].map(k => khung.querySelector('.' + k + ' .to')), TEN = ['giờ', 'phút', 'giây'], cu = ['', '', ''], nutNhac = $('nhac-cho');
+    let hen = 0, khoa = null;
+    const giuSang = () => { try { if (!khoa && !document.hidden) navigator.wakeLock?.request('screen').then(k => { khoa = k; k.onrelease = () => { khoa = null; }; }, () => {}); } catch {} }; // giữ màn hình không tự tắt trong lúc chờ
+    const mat = (i, so) => {
+      if (cu[i] === so) return;
+      const to = o[i], html = `<div class="mat-to"><span class="so">${so}</span><span class="thu">${TEN[i]}</span></div>`;
+      if (cu[i] && !it.matches && !document.hidden) { // tờ cũ rứt khỏi nẹp rồi rơi xuống
+        const roi = to.cloneNode(true), h = Math.random() < .5 ? -1 : 1; roi.classList.add('roi'); to.after(roi);
+        roi.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${h * .6}em,2.4em) rotate(${h * 5}deg)`, opacity: 1, offset: .4 }, { transform: `translate(${h * 3}em,12em) rotate(${h * 15}deg)`, opacity: 0 }], { duration: 720, easing: 'cubic-bezier(.45,.1,.8,.6)', fill: 'both' }).finished.then(() => roi.remove(), () => roi.remove());
+      }
+      to.innerHTML = html; cu[i] = so;
+    };
+    const xongDem = () => { clearTimeout(hen); document.removeEventListener('visibilitychange', nhin); removeEventListener('pointerdown', giuSang); het(() => { try { khoa?.release(); } catch {} }); };
+    const nhin = () => { if (!document.hidden) { giuSang(); dem(); } };
+    const dem = () => {
+      clearTimeout(hen);
+      const con = conLai();
+      if (con <= 0) return document.hidden ? 0 : xongDem(); // đang ở thẻ khác thì đợi người xem quay lại mới bắn
+      const n = Math.ceil(con / 1000), hai = x => String(x).padStart(2, '0'), cuoi = n <= 10;
+      if (cuoi && !khung.classList.contains('cuoi')) { khung.classList.add('cuoi'); nhacTo(.3, .8); }
+      mat(0, hai(Math.floor(n / 3600))); mat(1, hai(Math.floor(n / 60) % 60)); mat(2, cuoi ? String(n) : hai(n % 60));
+      if (cuoi) keu(TO, { to: .5, nhanh: .82 });
+      const im = !!tieng && !tieng.chay() && !tieng.tat() && !cuoi;
+      nutNhac.hidden = !im; loa.hidden = !tieng || im;
+      hen = setTimeout(dem, con - (n - 1) * 1000 + 4);
+    };
+    nutNhac.onclick = () => { tieng?.mo(); nutNhac.hidden = true; loa.hidden = false; };
+    document.addEventListener('visibilitychange', nhin); addEventListener('pointerdown', giuSang);
+    document.body.classList.remove('sang');
+    khung.hidden = false; giuSang(); dem();
+  });
+  const banGiaoThua = async () => { // đúng 0 giờ: tường mở thành trời đêm Hồ Gươm, pháo hoa nở dồn dập
+    const id = ++luot, khung = $('dem-nguoc'), chu = khung.querySelector('.mung'), w = innerWidth, c = innerHeight, R = coPhao();
+    khung.classList.add('no'); document.body.classList.add('sang'); nhacTo(.85, .3);
+    chu.hidden = false;
+    if (it.matches) await cho(3500, id);
+    else {
+      chu.animate([{ opacity: 0, transform: 'translateY(-50%) scale(.55)' }, { opacity: 1, transform: 'translateY(-50%) scale(1.05)', offset: .6 }, { opacity: 1, transform: 'translateY(-50%)' }], { duration: 900, easing: 'cubic-bezier(.2,.8,.3,1)' });
+      troi.dat = troi.nuoc = 0;
+      const y = c * .36, r = Math.min(c * .5, w * .95), canhHN = noiCanh[1];
+      troi.ban(w / 2, y, r, { len: .02, kieu: 'kep', mau: 'vang', mau2: 'do' });
+      troi.ban(w / 2, y, r * .8, { len: .02, tre: 420, kieu: 'cheo', mau: 'do', mau2: 'kim' });
+      sanAnh[1].then(co => { // ảnh cảnh chưa tải kịp thì chỉ có trời đêm
+        if (!co || id !== luot) return;
+        canh.hidden = false; canh.classList.remove('nen');
+        noiCanh.forEach((e, j) => { e.hidden = j !== 1; e.classList.toggle('ro', j === 1); });
+        datTroi(1); canhHN.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 1000 });
+      });
+      await cho(1500, id);
+      for (const [nghi, ...ds] of [
+        [900, [.18, .20, .62, 'mai', 'dao', 'kim'], [.82, .17, .62, 'mai', 'kim', 'cam']],
+        [950, [.50, .13, .72, 'cuc', 'do', 'vang']],
+        [900, [.24, .30, .56, 'chop', 'kim', ''], [.78, .32, .56, 'chop', 'do', '']],
+        [950, [.72, .14, .74, 'cheo', 'vang', 'do']],
+        [900, [.27, .13, .74, 'dua', 'vang', ''], [.86, .30, .46, 'vong', 'ngoc', '']],
+        [900, [.50, .22, .66, 'mau', 'dao', 'vang'], [.14, .33, .44, 'vong', 'tim', '']],
+        [850, [.76, .20, .72, 'kep', 'do', 'kim']],
+        [700, [.24, .20, .72, 'kep', 'vang', 'do']],
+        [500, [.50, .12, .8, 'lap', 'kim', '']],
+        [420, [.15, .26, .6, 'mai', 'do', 'kim'], [.85, .26, .6, 'mai', 'vang', 'cam']],
+        [3300, [.26, .17, .92, 'lieu', 'vang', ''], [.74, .17, .92, 'lieu', 'kim', ''], [.50, .24, 1.05, 'cuc', 'vang', 'do']]
+      ]) {
+        ds.forEach(([x, y, co, kieu, mau, mau2], i) => troi.ban(w * x, c * y, R * co, { kieu, mau, mau2, tre: i * 170, len: .8 }));
+        await cho(nghi, id);
+      }
+      const tat = { duration: 700, easing: 'ease-in', fill: 'forwards' };
+      if (!canh.hidden) canh.animate([{ opacity: 1 }, { opacity: 0 }], tat);
+      await chu.animate([{ opacity: 1 }, { opacity: 0 }], tat).finished;
+    }
+    khung.hidden = true; khung.classList.remove('no', 'cuoi'); chu.hidden = true;
+    canh.hidden = true; [canh, chu].forEach(e => e.getAnimations().forEach(a => a.cancel()));
+    nhacTo(1, .8);
+  };
+
   /* Đợi phông chữ tối đa 1,8 giây và ảnh bức tường tối đa 2,5 giây rồi chạy, chỉ chạy khi trang đang được nhìn thấy. */
   const phong = Promise.race([Promise.all(['800 40px Phudu', '700 20px Phudu', '500 16px "Be Vietnam Pro"', '500 24px "Noto Serif Display"'].map(f => document.fonts.load(f, 'Tháng Một ngày rỡ'))).catch(() => {}), new Promise(ok => setTimeout(ok, 1800))]);
   const moCua = async () => {
+    if (conLai() > 0) { // chưa tới giao thừa
+      const thaMay = await demNguoc();
+      try { await banGiaoThua(); } catch (e) { if (!boDo(e)) { console.warn('giao thừa', e); $('dem-nguoc').hidden = true; } }
+      thaMay(); document.body.classList.remove('sang');
+      if (!tieng || tieng.chay() || tieng.tat()) return khoiDong(); // đã bật tiếng rồi thì vào thẳng cuốn lịch
+    }
     let tuPhat = !tieng || tieng.tat();
     if (!tuPhat) try { // thử xem trình duyệt có cho phát tiếng ngay không
       const thu = new (window.AudioContext || window.webkitAudioContext)();
