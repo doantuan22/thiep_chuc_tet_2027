@@ -128,9 +128,8 @@ body.sang .dua,body.sang .dua .tua{animation-play-state:paused}
 .bo-dem .mat-to .thu{font-size:3.3em;line-height:1.1}
 .bo-dem .giay .so{color:var(--do)}
 .bo-dem .roi{z-index:2;pointer-events:none;box-shadow:0 .3em .8em #1a040833}
-.chu-dem{margin-top:calc(var(--e)*4.2);min-height:184px;transition:opacity .5s}
+.chu-dem{margin-top:calc(var(--e)*4.2);min-height:128px;transition:opacity .5s}
 .chu-dem h2{margin:0;font:500 clamp(28px,min(8.4vw,6*var(--vh)),50px)/1.15 var(--khac);color:var(--trung);text-shadow:0 1px 2px #140306cc,0 0 22px #ffbe6270,0 0 46px #d3202b77}
-.chu-dem p{margin:8px auto 0;max-width:23em;font-size:16px;line-height:1.5;color:var(--nhat);text-shadow:0 1px 2px #140306cc;text-wrap:balance}
 #nhac-cho{margin-top:18px}
 /* 10 giây cuối */
 .cuoi .bo-dem .lich:not(.giay){opacity:0;transform:scale(.8)}
@@ -347,7 +346,7 @@ h1{margin:0;font:500 clamp(24px,min(4.8*var(--vh),7.3vw),44px)/1.1 var(--khac);l
 </div>
 <section id="dem-nguoc" aria-label="Đếm ngược giao thừa" hidden>
   <div class="bo-dem" role="timer"><div class="lich gio"><div class="bia-lich"></div><div class="xap"></div><div class="to"></div><div class="nep"><i></i></div></div><div class="lich phut"><div class="bia-lich"></div><div class="xap"></div><div class="to"></div><div class="nep"><i></i></div></div><div class="lich giay"><div class="bia-lich"></div><div class="xap"></div><div class="to"></div><div class="nep"><i></i></div></div></div>
-  <div class="chu-dem"><h2>Sắp giao thừa rồi</h2><p>Đúng 0 giờ, pháo hoa sẽ nổ ngay tại đây rồi mở cuốn lịch sang năm mới</p><button id="nhac-cho" class="nut-khung chinh" type="button" hidden>Bật nhạc chờ giao thừa</button></div>
+  <div class="chu-dem"><h2>Sắp giao thừa rồi</h2><button id="nhac-cho" class="nut-khung chinh" type="button" hidden>Bật nhạc chờ giao thừa</button></div>
   <p class="mung" role="status" hidden><span>Chúc mừng năm mới</span><b>2027</b></p>
 </section>
 <p id="nhac" role="status"></p>
@@ -2227,7 +2226,7 @@ const KIM = {"danang": "data:image/webp;base64,UklGRlAhAABXRUJQVlA4WAoAAAAQAAAAS
           const s = kep((tan - h.u * .42 - .22 * h.z) / .95); if (s >= 1) { h.px = x; continue; }
           x += fs * (1.5 * s ** 1.7 * (.5 + h.z)) + Math.sin(s * 5 + h.p) * fs * .10 * s; y -= fs * (1.0 * s ** 1.5 * (.25 + rac(i))) - Math.cos(s * 4 + h.p) * fs * .08 * s; a = Math.max(a, .7 * kep(s * 6)) * (1 - s);
         }
-        if (k < 1 || tan > 0) { if (Math.abs(x - h.px) + Math.abs(y - h.py) > 1.6 && !h.to) { const e = Math.min(1, .045 / dt); vet[h.m].moveTo(x, y); vet[h.m].lineTo(x + (h.px - x) * e, y + (h.py - y) * e); bay = true; } }
+        if (k < 1 || tan > 0) { if (Math.abs(x - h.px) + Math.abs(y - h.py) > 1.6 && !h.to) { const e = Math.min(1, .045 / dt, fs * .11 / (Math.abs(x - h.px) + Math.abs(y - h.py))); vet[h.m].moveTo(x, y); vet[h.m].lineTo(x + (h.px - x) * e, y + (h.py - y) * e); bay = true; } }
         h.px = x; h.py = y;
         if (a < .03) continue;
         g.globalAlpha = a > 1 ? 1 : a; const R = (h.to ? r * (.55 + .45 * Math.min(1, a)) : r * (k < 1 ? 2.5 : 2.1)) * (buoc > 1 && !h.to ? 1.25 : 1);
