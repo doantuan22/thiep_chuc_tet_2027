@@ -128,9 +128,8 @@ body.sang .dua,body.sang .dua .tua{animation-play-state:paused}
 .bo-dem .mat-to .thu{font-size:3.3em;line-height:1.1}
 .bo-dem .giay .so{color:var(--do)}
 .bo-dem .roi{z-index:2;pointer-events:none;box-shadow:0 .3em .8em #1a040833}
-.chu-dem{margin-top:calc(var(--e)*4.2);min-height:184px;transition:opacity .5s}
+.chu-dem{margin-top:calc(var(--e)*4.2);min-height:128px;transition:opacity .5s}
 .chu-dem h2{margin:0;font:500 clamp(28px,min(8.4vw,6*var(--vh)),50px)/1.15 var(--khac);color:var(--trung);text-shadow:0 1px 2px #140306cc,0 0 22px #ffbe6270,0 0 46px #d3202b77}
-.chu-dem p{margin:8px auto 0;max-width:23em;font-size:16px;line-height:1.5;color:var(--nhat);text-shadow:0 1px 2px #140306cc;text-wrap:balance}
 #nhac-cho{margin-top:18px}
 /* 10 giây cuối */
 .cuoi .bo-dem .lich:not(.giay){opacity:0;transform:scale(.8)}
@@ -140,11 +139,15 @@ body.sang .dua,body.sang .dua .tua{animation-play-state:paused}
 .no .bo-dem .lich{opacity:0!important;transition:opacity .25s}
 .mung{position:absolute;left:0;right:0;top:calc(36*var(--vh));transform:translateY(-50%);margin:0;pointer-events:none;color:var(--trung);filter:drop-shadow(0 2px 3px #140306cc) drop-shadow(0 0 26px #d3202b99)}
 .mung span{display:block;font:italic 500 clamp(30px,min(9vw,8*var(--vh)),66px)/1.15 var(--khac)}
-.mung b{display:block;font:800 clamp(96px,min(33vw,34*var(--vh)),270px)/.95 var(--tua);letter-spacing:-.02em;background:linear-gradient(#fff6d8 12%,#f8cd6d 46%,#e09a35 74%,#ffdf98);-webkit-background-clip:text;background-clip:text;color:transparent}
+.mung::before{content:"";position:absolute;z-index:-1;inset:-24% -6%;background:radial-gradient(closest-side,#190308c7 0,#190308a6 45%,#19030800 100%);animation:mo-mung 1.6s ease-out 1s backwards}
+@keyframes mo-mung{from{opacity:0}}
+.mung.hat b{background:none!important}
+.hat-2027{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+.mung b{display:block;font:600 clamp(96px,min(36vw,38*var(--vh)),300px)/.98 var(--khac);background:linear-gradient(#fff6d8 12%,#f8cd6d 46%,#e09a35 74%,#ffdf98);-webkit-background-clip:text;background-clip:text;color:transparent}
 @media(min-aspect-ratio:1/1){ /* màn ngang: chữ nằm ở khoảng trời bên phải Tháp Rùa */
   .mung{left:53%;right:3%;top:calc(33*var(--vh))}
   .mung span{font-size:min(4.3vw,9*var(--vh),66px)}
-  .mung b{font-size:min(17vw,34*var(--vh),270px)}
+  .mung b{font-size:min(17vw,35*var(--vh),300px)}
 }
 
 /* ---------- nút: một bộ, cùng khung góc khoét như bìa thiệp ----------
@@ -343,7 +346,7 @@ h1{margin:0;font:500 clamp(24px,min(4.8*var(--vh),7.3vw),44px)/1.1 var(--khac);l
 </div>
 <section id="dem-nguoc" aria-label="Đếm ngược giao thừa" hidden>
   <div class="bo-dem" role="timer"><div class="lich gio"><div class="bia-lich"></div><div class="xap"></div><div class="to"></div><div class="nep"><i></i></div></div><div class="lich phut"><div class="bia-lich"></div><div class="xap"></div><div class="to"></div><div class="nep"><i></i></div></div><div class="lich giay"><div class="bia-lich"></div><div class="xap"></div><div class="to"></div><div class="nep"><i></i></div></div></div>
-  <div class="chu-dem"><h2>Sắp giao thừa rồi</h2><p>Đúng 0 giờ, pháo hoa sẽ nổ ngay tại đây rồi mở cuốn lịch sang năm mới</p><button id="nhac-cho" class="nut-khung chinh" type="button" hidden>Bật nhạc chờ giao thừa</button></div>
+  <div class="chu-dem"><h2>Sắp giao thừa rồi</h2><button id="nhac-cho" class="nut-khung chinh" type="button" hidden>Bật nhạc chờ giao thừa</button></div>
   <p class="mung" role="status" hidden><span>Chúc mừng năm mới</span><b>2027</b></p>
 </section>
 <p id="nhac" role="status"></p>
@@ -2149,17 +2152,122 @@ const KIM = {"danang": "data:image/webp;base64,UklGRlAhAABXRUJQVlA4WAoAAAAQAAAAS
     document.body.classList.remove('sang');
     khung.hidden = false; giuSang(); dem();
   });
+  /* Số 2027 bằng hạt sáng: pháo nổ tung ra tia lửa, tia lửa cuộn lại thành số, bụi vàng cứ bay lên từ nét chữ, lúc đi thì gió cuốn tan.
+     Nét chữ có lớp bụi mịn vẽ sẵn một lần, nên mỗi khung hình chỉ phải vẽ các hạt đang lấp lánh. Có lỗi thì trả lại số 2027 bằng chữ thường. */
+  const taoHat = (chu, tamNo) => {
+    const b = chu.querySelector('b'), cv = document.createElement('canvas'), g = cv.getContext && cv.getContext('2d');
+    if (!g) return null;
+    let w = 1, c = 1, tl = 1, fs = 100, N = 0, hat = [], hinh = null, hao = null, o = null, song = true, t0 = 0, tBay = 0, truoc = 0, cham = 16, buoc = 1, co1 = false;
+    const muot5 = x => (x = kep(x), x * x * x * (x * (6 * x - 15) + 10));
+    const SAC = ['nga', 'kim', 'vang', 'cam'], RGB = ['255,246,220', '255,222,146', '255,190,84', '255,138,52'];
+    const saoSang = () => nho('sao4', () => { // hạt lớn: lõi trắng, bốn tia mảnh
+      const [k, q] = tam(96, 96), t = (r, m) => { const d = q.createRadialGradient(48, 48, 0, 48, 48, r); m.forEach(([p, x]) => d.addColorStop(p, x)); return d; };
+      q.globalCompositeOperation = 'lighter';
+      q.fillStyle = t(20, [[0, 'rgba(255,255,255,1)'], [.18, 'rgba(255,240,200,.75)'], [.5, 'rgba(255,184,84,.2)'], [1, 'rgba(255,150,50,0)']]); q.fillRect(0, 0, 96, 96);
+      q.fillStyle = t(47, [[0, 'rgba(255,250,232,1)'], [.35, 'rgba(255,214,140,.45)'], [1, 'rgba(255,190,90,0)']]);
+      for (const [a, l] of [[0, 47], [Math.PI / 2, 47], [Math.PI / 4, 17], [-Math.PI / 4, 17]]) { q.save(); q.translate(48, 48); q.rotate(a); q.beginPath(); q.moveTo(-l, 0); q.quadraticCurveTo(0, -1.5, l, 0); q.quadraticCurveTo(0, 1.5, -l, 0); q.fill(); q.restore(); }
+      return k;
+    });
+    const khoCv = () => { tl = Math.min(devicePixelRatio || 1, buoc > 1 ? 1.2 : 2, Math.sqrt(2.2e6 / (w * c))); cv.width = Math.round(w * tl); cv.height = Math.round(c * tl); };
+    const lap = () => {
+      w = innerWidth; c = innerHeight; khoCv();
+      const r = b.getBoundingClientRect(); fs = parseFloat(getComputedStyle(b).fontSize) || 120;
+      const W = Math.ceil(Math.min(w, fs * 2.9)), H = Math.ceil(fs * 1.15), x0 = r.left + r.width / 2 - W / 2, y0 = r.top + r.height / 2 - H / 2, [m, mg] = tam(W, H);
+      const viet = q => { q.font = `600 ${fs}px "Noto Serif Display",Georgia,serif`; q.textAlign = 'center'; q.textBaseline = 'alphabetic'; const d = q.measureText('2027'), len = d.actualBoundingBoxAscent || fs * .7, xuong = d.actualBoundingBoxDescent || 0; q.fillText('2027', W / 2, H / 2 + (len - xuong) / 2); };
+      mg.fillStyle = '#fff'; viet(mg);
+      const D = mg.getImageData(0, 0, W, H).data, trong = [], vien = [], dac = (x, y) => x >= 0 && y >= 0 && x < W && y < H && D[(y * W + x) * 4 + 3] > 110, k = Math.max(1, Math.round(fs / 90));
+      let a0 = W, a1 = 0, b0 = H, b1 = 0;
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (dac(x, y)) { (dac(x - k, y) && dac(x + k, y) && dac(x, y - k) && dac(x, y + k) ? trong : vien).push(x, y); if (x < a0) a0 = x; if (x > a1) a1 = x; if (y < b0) b0 = y; if (y > b1) b1 = y; }
+      if (trong.length + vien.length < 800) throw Error('không lấy được nét chữ 2027');
+      o = { x0, y0, W, H, cx: x0 + (a0 + a1) / 2, cy: y0 + (b0 + b1) / 2, a0, a1, b0, b1 };
+      const lay = (ds, i) => { const j = Math.floor(rac(i) * ds.length / 2) * 2; return [ds[j], ds[j + 1]]; };
+      // lớp bụi mịn: nét chữ mờ, phủ hàng nghìn hạt li ti sáng tối khác nhau, mép chữ sáng hơn
+      const le = Math.ceil(fs * .34), s = tl; let q;
+      [hinh, q] = tam(Math.round((W + 2 * le) * s), Math.round((H + 2 * le) * s)); q.setTransform(s, 0, 0, s, le * s, le * s);
+      const l = q.createLinearGradient(0, b0, 0, b1); l.addColorStop(0, 'rgba(255,214,130,.46)'); l.addColorStop(.45, 'rgba(240,156,56,.44)'); l.addColorStop(1, 'rgba(222,112,34,.50)'); q.fillStyle = l; viet(q);
+      const M = Math.round(kep((trong.length + vien.length) / 2 * .6, 13000, 26000));
+      for (let i = 0; i < M; i++) {
+        const mep = i % 5 < 2 && vien.length > 0, [x, y] = lay(mep || !trong.length ? vien : trong, i + .37), v = (y - b0) / (b1 - b0), z = rac(i * 3.1), d = (.45 + 1.0 * z * z * z) * fs / 170;
+        q.fillStyle = `rgba(${RGB[Math.min(3, Math.floor(rac(i * 1.9) * 2.1 + v * 1.7))]},${(mep ? .35 + .65 * rac(i * 7.3) : .10 + .72 * rac(i * 7.3) ** 2.2).toFixed(2)})`; q.fillRect(x + rac(i * 5.1) - .5 - d / 2, y + rac(i * 2.7) - .5 - d / 2, d, d);
+      }
+      // quầng ấm quanh số, vẽ nhỏ rồi phóng to cho mềm
+      const [q1, q2] = tam(Math.ceil((W + 2 * le) / 8), Math.ceil((H + 2 * le) / 8)); q2.drawImage(hinh, 0, 0, q1.width, q1.height); hao = q1;
+      const n = Math.round((DOC ? 1500 : 2600) * (mayYeu ? .65 : 1)), cu = hat; N = n; hat = new Array(n);
+      for (let i = 0; i < n; i++) {
+        const [x, y] = lay(i % 9 < 5 && vien.length ? vien : trong.length ? trong : vien, i * 1.31 + 9.1), z = rac(i * 4.7), u = (x - a0) / (a1 - a0), v = (y - b0) / (b1 - b0), to = i % (DOC ? 42 : 56) === 0;
+        const goc = rac(i * 2.9) * 6.2832, xa = Math.sqrt(rac(i * 6.1)) * Math.min(w * .62, c * .42) * (.35 + .75 * z);
+        hat[i] = { X: x0 + x + rac(i * 8.3) - .5, Y: y0 + y + rac(i * 9.7) - .5, u, v, z, to, r: to ? fs * (.11 + .15 * rac(i * 3.9) ** 2) : fs * (.0075 + .017 * z ** 5), m: Math.min(3, Math.floor(rac(i * 1.7) * 2.3 + v * 1.3)), dx: Math.cos(goc) * xa, dy: Math.sin(goc) * xa * .9,
+          tre: .42 + .62 * u + .55 * rac(i * 5.9), lau: .95 + .55 * rac(i * 7.7), xoay: (i % 2 ? 1 : -1) * fs * (.15 + .55 * rac(i * 2.1)), f: 1.3 + 3.6 * rac(i * 3.3), p: rac(i * 1.1) * 6.2832, px: cu[i]?.px ?? tamNo[0], py: cu[i]?.py ?? tamNo[1] };
+      }
+    };
+    const ve = now => {
+      const t = (now - t0) / 1000, tan = tBay ? (now - tBay) / 1000 : -1, dt = Math.min(.05, truoc ? (now - truoc) / 1000 : .016); truoc = now;
+      g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.clearRect(0, 0, cv.width, cv.height); g.setTransform(tl, 0, 0, tl, 0, 0);
+      const le = Math.ceil(fs * .34), hien = muot((t - 1.15) / 1.35) * (tan < 0 ? 1 : 1 - muot(tan / .55)), quet = ((t - 2.5) % 3.4) / 1.5 * 1.5 - .25; // vệt sáng lướt qua mặt số
+      g.globalCompositeOperation = 'lighter';
+      if (hien > 0) {
+        g.globalAlpha = hien * (.50 + .07 * Math.sin(t * 2.1)); g.drawImage(hao, o.x0 - le, o.y0 - le, o.W + 2 * le, o.H + 2 * le);
+        g.globalAlpha = hien * .92; g.drawImage(hinh, o.x0 - le, o.y0 - le, o.W + 2 * le, o.H + 2 * le);
+      }
+      const vet = [new Path2D(), new Path2D(), new Path2D(), new Path2D()]; let bay = false;
+      const no = 1 - (1 - Math.min(1, t / .75)) ** 3;
+      for (let i = 0; i < N; i += buoc) {
+        const h = hat[i], k = muot5((t - h.tre) / h.lau); let x, y, a = 1, r = h.r;
+        if (k < 1) {
+          const e = Math.sin(Math.PI * k), nx = h.Y - tamNo[1], ny = -(h.X - tamNo[0]), d = Math.hypot(nx, ny) + 1;
+          x = (tamNo[0] + h.dx * no) * (1 - k) + h.X * k + (nx / d) * h.xoay * e; y = (tamNo[1] + h.dy * no + 34 * t * t) * (1 - k) + h.Y * k + (ny / d) * h.xoay * e;
+          a = kep(t * 9) * (.75 + .25 * k); r *= 1.15;
+        } else {
+          x = h.X + Math.sin(t * h.f * .6 + h.p) * fs * .0035; y = h.Y + Math.cos(t * h.f * .5 + h.p) * fs * .0035;
+          const nhay = Math.max(0, Math.sin(t * h.f + h.p)) ** (h.to ? 6 : 5), q = (h.u + h.v * .12 - quet) / .07;
+          a = (h.to ? 0 : .07) + (h.to ? 1 : .62) * nhay + (h.to ? .5 : .85) * Math.exp(-q * q) + .8 * Math.exp(-(t - h.tre - h.lau) * 5);
+        }
+        if (tan >= 0) { // gió cuốn đi từ trái sang phải
+          const s = kep((tan - h.u * .42 - .22 * h.z) / .95); if (s >= 1) { h.px = x; continue; }
+          x += fs * (1.5 * s ** 1.7 * (.5 + h.z)) + Math.sin(s * 5 + h.p) * fs * .10 * s; y -= fs * (1.0 * s ** 1.5 * (.25 + rac(i))) - Math.cos(s * 4 + h.p) * fs * .08 * s; a = Math.max(a, .7 * kep(s * 6)) * (1 - s);
+        }
+        if (k < 1 || tan > 0) { if (Math.abs(x - h.px) + Math.abs(y - h.py) > 1.6 && !h.to) { const e = Math.min(1, .045 / dt, fs * .11 / (Math.abs(x - h.px) + Math.abs(y - h.py))); vet[h.m].moveTo(x, y); vet[h.m].lineTo(x + (h.px - x) * e, y + (h.py - y) * e); bay = true; } }
+        h.px = x; h.py = y;
+        if (a < .03) continue;
+        g.globalAlpha = a > 1 ? 1 : a; const R = (h.to ? r * (.55 + .45 * Math.min(1, a)) : r * (k < 1 ? 2.5 : 2.1)) * (buoc > 1 && !h.to ? 1.25 : 1);
+        g.drawImage(h.to ? saoSang() : domSang(SAC[h.m]), x - R, y - R, 2 * R, 2 * R);
+      }
+      if (bay) { g.lineCap = 'round'; vet.forEach((p, i) => { g.globalAlpha = .55 * (tan < 0 ? 1 : 1 - kep(tan / 1.4)); g.strokeStyle = `rgb(${RGB[i]})`; g.lineWidth = Math.max(.7, fs * .0055); g.stroke(p); }); }
+      if (t > 1.4) for (let j = 0; j < (DOC ? 46 : 84); j += buoc) { // bụi vàng bay lên từ nét chữ
+        const chu1 = 2.2 + 2.6 * rac(j * 3.7), s = (t / chu1 + rac(j * 1.9)), n = Math.floor(s), p = s - n, h = hat[Math.floor(rac(j * 11.3 + n * 5.7) * N)];
+        const x = h.X + fs * (.30 * p * (rac(j + n) - .25) + .05 * Math.sin(p * 7 + j)), y = h.Y - fs * (.62 * p * (.35 + rac(j * 2.3 + n))), R = fs * (.012 + .030 * rac(j * 6.7) ** 2);
+        g.globalAlpha = .85 * Math.sin(Math.PI * p) * hien * (.6 + .4 * Math.sin(t * 9 + j)); g.drawImage(domSang(SAC[1 + j % 3]), x - R, y - R, 2 * R, 2 * R);
+      }
+      g.globalAlpha = 1;
+    };
+    const bo = () => { song = false; removeEventListener('resize', doiCo); chu.classList.remove('hat'); cv.remove(); };
+    const an = f => { try { f(); return true; } catch (e) { console.warn('số 2027', e); bo(); return false; } }; // chỉ là trang trí: lỗi thì hiện chữ thường
+    const doiCo = () => an(lap);
+    const khung = now => {
+      if (!song) return;
+      if (co1) { cham = cham * .93 + Math.min(80, now - co1) * .07; if (cham > 27 && buoc === 1 && now - t0 > 700) { buoc = 2; khoCv(); } } co1 = now; // máy yếu: bớt nửa số hạt
+      if (an(() => ve(kip(now)))) requestAnimationFrame(khung);
+    };
+    cv.className = 'hat-2027'; cv.setAttribute('aria-hidden', 'true');
+    if (!an(lap)) return null;
+    chu.after(cv); chu.classList.add('hat'); addEventListener('resize', doiCo);
+    t0 = performance.now(); requestAnimationFrame(khung);
+    return { tan: () => { tBay = performance.now(); }, bo, _thu: { ve: t => ve(t0 + t * 1000), tan: t => { tBay = t0 + t * 1000; }, cv } };
+  };
   const banGiaoThua = async () => { // đúng 0 giờ: tường mở thành trời đêm Hồ Gươm, pháo hoa nở dồn dập
-    const id = ++luot, khung = $('dem-nguoc'), chu = khung.querySelector('.mung'), w = innerWidth, c = innerHeight, R = coPhao();
+    const id = ++luot, khung = $('dem-nguoc'); let so = null;
+    try {
+    const chu = khung.querySelector('.mung'), dong = chu.querySelector('span'), w = innerWidth, c = innerHeight, R = coPhao();
     khung.classList.add('no'); document.body.classList.add('sang'); nhacTo(.85, .3);
     chu.hidden = false;
     if (it.matches) await cho(3500, id);
     else {
-      chu.animate([{ opacity: 0, transform: 'translateY(-50%) scale(.55)' }, { opacity: 1, transform: 'translateY(-50%) scale(1.05)', offset: .6 }, { opacity: 1, transform: 'translateY(-50%)' }], { duration: 900, easing: 'cubic-bezier(.2,.8,.3,1)' });
       troi.dat = troi.nuoc = 0;
-      const x = w * (DOC ? .5 : .75), y = c * (DOC ? .36 : .33), r = Math.min(c * .5, w * .95), canhHN = noiCanh[1];
-      troi.ban(x, y, r, { len: .02, kieu: 'kep', mau: 'vang', mau2: 'do' });
-      troi.ban(x, y, r * .8, { len: .02, tre: 420, kieu: 'cheo', mau: 'do', mau2: 'kim' });
+      const o = chu.querySelector('b').getBoundingClientRect(), x = o.left + o.width / 2, y = o.top + o.height * .45, canhHN = noiCanh[1];
+      so = taoHat(chu, [x, y]); // tia lửa của chùm pháo đầu tiên tụ lại thành số 2027
+      if (so) dong.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 1300, delay: 900, easing: 'cubic-bezier(.22,.8,.24,1)', fill: 'backwards' });
+      else chu.animate([{ opacity: 0, transform: 'translateY(-50%) scale(.55)' }, { opacity: 1, transform: 'translateY(-50%)' }], { duration: 900, easing: 'cubic-bezier(.2,.8,.3,1)' });
+      troi.ban(x, y, Math.min(c * .44, w * .8), { len: .02, kieu: 'kep', mau: 'vang', mau2: 'do', mo: .8 });
       sanAnh[1].then(co => { // ảnh cảnh chưa tải kịp thì chỉ có trời đêm
         if (!co || id !== luot) return;
         canh.hidden = false; canh.classList.remove('nen');
@@ -2167,33 +2275,48 @@ const KIM = {"danang": "data:image/webp;base64,UklGRlAhAABXRUJQVlA4WAoAAAAQAAAAS
         datTroi(1); canhHN.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 1000 });
       });
       await cho(1500, id);
-      for (const [nghi, ...ds] of [
-        [900, [.18, .20, .62, 'mai', 'dao', 'kim'], [.82, .17, .62, 'mai', 'kim', 'cam']],
-        [950, [.50, .13, .72, 'cuc', 'do', 'vang']],
-        [900, [.24, .30, .56, 'chop', 'kim', ''], [.78, .32, .56, 'chop', 'do', '']],
-        [950, [.72, .14, .74, 'cheo', 'vang', 'do']],
-        [900, [.27, .13, .74, 'dua', 'vang', ''], [.86, .30, .46, 'vong', 'ngoc', '']],
-        [900, [.50, .22, .66, 'mau', 'dao', 'vang'], [.14, .33, .44, 'vong', 'tim', '']],
-        [850, [.76, .20, .72, 'kep', 'do', 'kim']],
-        [700, [.24, .20, .72, 'kep', 'vang', 'do']],
-        [500, [.50, .12, .8, 'lap', 'kim', '']],
-        [420, [.15, .26, .6, 'mai', 'do', 'kim'], [.85, .26, .6, 'mai', 'vang', 'cam']],
-        [3300, [.26, .17, .92, 'lieu', 'vang', ''], [.74, .17, .92, 'lieu', 'kim', ''], [.50, .24, 1.05, 'cuc', 'vang', 'do']]
+      // pháo nở ở khoảng trời quanh số 2027, không cắt ngang chữ
+      for (const [nghi, ...ds] of DOC ? [
+        [900, [.20, .12, .50, 'mai', 'dao', 'kim'], [.81, .10, .50, 'mai', 'kim', 'cam']],
+        [950, [.50, .09, .56, 'cuc', 'do', 'vang']],
+        [900, [.15, .20, .38, 'chop', 'kim', ''], [.86, .21, .38, 'chop', 'do', '']],
+        [950, [.72, .10, .56, 'cheo', 'vang', 'do']],
+        [900, [.27, .10, .58, 'dua', 'vang', ''], [.90, .19, .32, 'vong', 'ngoc', '']],
+        [900, [.52, .11, .54, 'mau', 'dao', 'vang'], [.10, .22, .32, 'vong', 'tim', '']],
+        [850, [.78, .12, .56, 'kep', 'do', 'kim']],
+        [700, [.22, .11, .56, 'kep', 'vang', 'do']],
+        [500, [.50, .08, .56, 'lap', 'kim', '']],
+        [420, [.14, .16, .46, 'mai', 'do', 'kim'], [.86, .15, .46, 'mai', 'vang', 'cam']],
+        [3000, [.24, .09, .66, 'lieu', 'vang', ''], [.76, .09, .66, 'lieu', 'kim', ''], [.50, .10, .62, 'cuc', 'vang', 'do']]
+      ] : [
+        [900, [.16, .24, .80, 'mai', 'dao', 'kim'], [.43, .10, .42, 'chop', 'kim', '']],
+        [950, [.28, .16, .74, 'cuc', 'do', 'vang'], [.95, .10, .34, 'vong', 'vang', '']],
+        [900, [.09, .36, .66, 'chop', 'kim', ''], [.68, .07, .34, 'mau', 'do', 'vang']],
+        [950, [.21, .20, .84, 'cheo', 'vang', 'do']],
+        [900, [.10, .18, .78, 'dua', 'vang', ''], [.47, .10, .42, 'vong', 'ngoc', '']],
+        [900, [.29, .28, .66, 'mau', 'dao', 'vang'], [.90, .07, .32, 'chop', 'do', '']],
+        [850, [.13, .30, .80, 'kep', 'do', 'kim']],
+        [700, [.27, .15, .76, 'kep', 'vang', 'do']],
+        [500, [.08, .20, .72, 'lap', 'kim', ''], [.45, .09, .44, 'mau', 'kim', 'do']],
+        [420, [.17, .38, .60, 'mai', 'do', 'kim'], [.30, .20, .60, 'mai', 'vang', 'cam']],
+        [3000, [.12, .17, 1.0, 'lieu', 'vang', ''], [.30, .14, .92, 'lieu', 'kim', ''], [.20, .26, .96, 'cuc', 'vang', 'do']]
       ]) {
         ds.forEach(([x, y, co, kieu, mau, mau2], i) => troi.ban(w * x, c * y, R * co, { kieu, mau, mau2, tre: i * 170, len: .8 }));
         await cho(nghi, id);
       }
-      const tat = { duration: 700, easing: 'ease-in', fill: 'forwards' };
+      if (so) { so.tan(); await cho(700, id); } // gió cuốn bụi vàng đi
+      const tat = { duration: 800, easing: 'ease-in', fill: 'forwards' };
       if (!canh.hidden) canh.animate([{ opacity: 1 }, { opacity: 0 }], tat);
       await chu.animate([{ opacity: 1 }, { opacity: 0 }], tat).finished;
     }
     khung.hidden = true; khung.classList.remove('no', 'cuoi'); chu.hidden = true;
     canh.hidden = true; [canh, chu].forEach(e => e.getAnimations().forEach(a => a.cancel()));
     nhacTo(1, .8);
+    } finally { if (so) { if (id === luot) khung.hidden = true; so.bo(); } }
   };
 
   /* Đợi phông chữ tối đa 1,8 giây và ảnh bức tường tối đa 2,5 giây rồi chạy, chỉ chạy khi trang đang được nhìn thấy. */
-  const phong = Promise.race([Promise.all(['800 40px Phudu', '700 20px Phudu', '500 16px "Be Vietnam Pro"', '500 24px "Noto Serif Display"'].map(f => document.fonts.load(f, 'Tháng Một ngày rỡ'))).catch(() => {}), new Promise(ok => setTimeout(ok, 1800))]);
+  const phong = Promise.race([Promise.all(['800 40px Phudu', '700 20px Phudu', '500 16px "Be Vietnam Pro"', '500 24px "Noto Serif Display"', '600 40px "Noto Serif Display"'].map(f => document.fonts.load(f, 'Tháng Một ngày rỡ'))).catch(() => {}), new Promise(ok => setTimeout(ok, 1800))]);
   const moCua = async () => {
     if (conLai() > 0) { // chưa tới giao thừa
       const thaMay = await demNguoc();
