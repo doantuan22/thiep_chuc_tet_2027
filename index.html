@@ -141,6 +141,11 @@ body.sang .dua,body.sang .dua .tua{animation-play-state:paused}
 .mung{position:absolute;left:0;right:0;top:calc(36*var(--vh));transform:translateY(-50%);margin:0;pointer-events:none;color:var(--trung);filter:drop-shadow(0 2px 3px #140306cc) drop-shadow(0 0 26px #d3202b99)}
 .mung span{display:block;font:italic 500 clamp(30px,min(9vw,8*var(--vh)),66px)/1.15 var(--khac)}
 .mung b{display:block;font:800 clamp(96px,min(33vw,34*var(--vh)),270px)/.95 var(--tua);letter-spacing:-.02em;background:linear-gradient(#fff6d8 12%,#f8cd6d 46%,#e09a35 74%,#ffdf98);-webkit-background-clip:text;background-clip:text;color:transparent}
+@media(min-aspect-ratio:1/1){ /* màn ngang: chữ nằm ở khoảng trời bên phải Tháp Rùa */
+  .mung{left:53%;right:3%;top:calc(33*var(--vh))}
+  .mung span{font-size:min(4.3vw,9*var(--vh),66px)}
+  .mung b{font-size:min(17vw,34*var(--vh),270px)}
+}
 
 /* ---------- nút: một bộ, cùng khung góc khoét như bìa thiệp ----------
    --khung-vang: nút chính trên trang lịch. --khung-do: nút chính trong thiệp. --khung-nen: nút phụ, chỉ một nét chỉ vàng. */
@@ -2152,9 +2157,9 @@ const KIM = {"danang": "data:image/webp;base64,UklGRlAhAABXRUJQVlA4WAoAAAAQAAAAS
     else {
       chu.animate([{ opacity: 0, transform: 'translateY(-50%) scale(.55)' }, { opacity: 1, transform: 'translateY(-50%) scale(1.05)', offset: .6 }, { opacity: 1, transform: 'translateY(-50%)' }], { duration: 900, easing: 'cubic-bezier(.2,.8,.3,1)' });
       troi.dat = troi.nuoc = 0;
-      const y = c * .36, r = Math.min(c * .5, w * .95), canhHN = noiCanh[1];
-      troi.ban(w / 2, y, r, { len: .02, kieu: 'kep', mau: 'vang', mau2: 'do' });
-      troi.ban(w / 2, y, r * .8, { len: .02, tre: 420, kieu: 'cheo', mau: 'do', mau2: 'kim' });
+      const x = w * (DOC ? .5 : .75), y = c * (DOC ? .36 : .33), r = Math.min(c * .5, w * .95), canhHN = noiCanh[1];
+      troi.ban(x, y, r, { len: .02, kieu: 'kep', mau: 'vang', mau2: 'do' });
+      troi.ban(x, y, r * .8, { len: .02, tre: 420, kieu: 'cheo', mau: 'do', mau2: 'kim' });
       sanAnh[1].then(co => { // ảnh cảnh chưa tải kịp thì chỉ có trời đêm
         if (!co || id !== luot) return;
         canh.hidden = false; canh.classList.remove('nen');
