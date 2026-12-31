@@ -125,7 +125,8 @@ body.sang .dua,body.sang .dua .tua{animation-play-state:paused}
 .nut-khung::before{content:"";position:absolute;z-index:-1;inset:2px 0;border:solid transparent;border-width:var(--goc,9px);border-image:var(--khung-nen) 60 fill/var(--goc,9px) stretch;transition:filter .25s,opacity .25s}
 .nut-khung svg{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;transition:transform .3s var(--em)}
 .nut-khung:focus-visible{outline:0}
-.nut-khung:focus-visible::before,.nut-khung.chinh:focus-visible::before{filter:drop-shadow(1.5px 0 0 #fff3d6) drop-shadow(-1.5px 0 0 #fff3d6) drop-shadow(0 1.5px 0 #fff3d6) drop-shadow(0 -1.5px 0 #fff3d6)}
+.nut-khung:focus-visible::before{border-image-source:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cpath d='M48 2H132A46 46 0 0 0 178 48V132A46 46 0 0 0 132 178H48A46 46 0 0 0 2 132V48A46 46 0 0 0 48 2Z' fill='%233a0b12' fill-opacity='1' stroke='%23fff0cf' stroke-width='7'/%3E%3C/svg%3E")}
+.nut-khung.chinh:focus-visible::before{border-image-source:var(--khung-do);filter:drop-shadow(1.5px 0 0 #fff3d6) drop-shadow(-1.5px 0 0 #fff3d6) drop-shadow(0 1.5px 0 #fff3d6) drop-shadow(0 -1.5px 0 #fff3d6)}
 .nut-khung:active{transform:translateY(1px) scale(.985)}
 .nut-khung.chinh{--goc:13px;min-height:52px;padding:0 32px;font-size:17px;font-weight:600;color:#ffe6b3}
 .nut-khung.chinh::before{inset:0;border-image-source:var(--khung-do);filter:drop-shadow(0 2px 0 #3f0408) drop-shadow(0 9px 12px #08010499)}
