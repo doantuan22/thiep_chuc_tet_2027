@@ -124,7 +124,8 @@ body.sang .dua,body.sang .dua .tua{animation-play-state:paused}
   position:relative;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;gap:9px;min-width:44px;min-height:44px;padding:0 18px;font:500 15px/1 var(--chu);color:#f7dca8;white-space:nowrap;-webkit-tap-highlight-color:transparent;transition:color .25s,transform .18s}
 .nut-khung::before{content:"";position:absolute;z-index:-1;inset:2px 0;border:solid transparent;border-width:var(--goc,9px);border-image:var(--khung-nen) 60 fill/var(--goc,9px) stretch;transition:filter .25s,opacity .25s}
 .nut-khung svg{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;transition:transform .3s var(--em)}
-.nut-khung:focus-visible{outline:2px solid #ffe9bd;outline-offset:3px}
+.nut-khung:focus-visible{outline:0}
+.nut-khung:focus-visible::before,.nut-khung.chinh:focus-visible::before{filter:drop-shadow(1.5px 0 0 #fff3d6) drop-shadow(-1.5px 0 0 #fff3d6) drop-shadow(0 1.5px 0 #fff3d6) drop-shadow(0 -1.5px 0 #fff3d6)}
 .nut-khung:active{transform:translateY(1px) scale(.985)}
 .nut-khung.chinh{--goc:13px;min-height:52px;padding:0 32px;font-size:17px;font-weight:600;color:#ffe6b3}
 .nut-khung.chinh::before{inset:0;border-image-source:var(--khung-do);filter:drop-shadow(0 2px 0 #3f0408) drop-shadow(0 9px 12px #08010499)}
@@ -139,7 +140,7 @@ body.sang .dua,body.sang .dua .tua{animation-play-state:paused}
   .cham .mui:last-child:hover svg{transform:translateX(2px)}
 }
 
-#nhac{text-shadow:0 1px 2px #140306cc,0 0 14px #ffb84a4d,0 0 34px #c21b2070;position:fixed;z-index:6;left:16px;right:16px;top:calc(44% + 210px);margin:0;text-align:center;font:500 17px/1.4 var(--chu);color:var(--nhat);pointer-events:none}
+#nhac{text-shadow:0 1px 2px #140306cc,0 0 14px #ffb84a4d,0 0 34px #c21b2070;position:fixed;z-index:4;left:16px;right:16px;top:calc(44% + 210px);margin:0;text-align:center;font:500 17px/1.4 var(--chu);color:var(--nhat);pointer-events:none}
 #nhac.lon{font:800 clamp(34px,9vw,60px)/1.1 var(--tua);color:var(--trung);text-shadow:0 2px 5px #140306cc,0 0 28px #ffc26a88,0 0 62px #d3202b99}
 #nhac.ten-noi{top:auto!important;bottom:max(7vh,64px);font:800 clamp(34px,min(10vw,9vh),64px)/1.1 var(--tua);color:var(--trung);text-shadow:0 2px 5px #140306cc,0 0 26px #ffb84a66,0 0 58px #c21b2088}
 #loa{position:fixed;z-index:30;left:14px;bottom:14px;padding:0}
@@ -283,7 +284,7 @@ h1{margin:0;font:500 clamp(24px,min(4.8*var(--vh),7.3vw),44px)/1.1 var(--khac);l
 #mo-cua .nut-khung::after{content:"";position:absolute;inset:7px;pointer-events:none;background:linear-gradient(104deg,#fff0 42%,#fffaeb99 50%,#fff0 58%) 130% 0/260% 100% no-repeat;animation:lap-lanh 5s 1.6s ease-in-out infinite}
 #mo-cua small{display:flex;align-items:center;gap:7px;font:400 14.5px/1.4 var(--chu);color:#f0d3a4}
 #mo-cua small svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-#mo-cua button:focus-visible .nut-khung{outline:2px solid #ffe9bd;outline-offset:5px}
+.phim #mo-cua button:focus-visible .nut-khung::before{filter:drop-shadow(1.5px 0 0 #fff3d6) drop-shadow(-1.5px 0 0 #fff3d6) drop-shadow(0 1.5px 0 #fff3d6) drop-shadow(0 -1.5px 0 #fff3d6) drop-shadow(0 12px 16px #0a0103b3)}
 #mo-cua button:active .nut-khung{transform:translateY(2px) scale(.985)}
 @media(hover:hover){#mo-cua button:hover .nut-khung{color:#7a0d13;transform:translateY(-2px)}#mo-cua button:active .nut-khung{transform:translateY(2px) scale(.985)}}
 .don{max-width:640px;margin:0 auto;padding:32px 20px;background:var(--giay);color:var(--muc)}
@@ -2079,6 +2080,7 @@ const KIM = {"danang": "data:image/webp;base64,UklGRlAhAABXRUJQVlA4WAoAAAAQAAAAS
     if (tuPhat) { tieng?.mo(); return khoiDong(); }
     const cua = $('mo-cua'), nut = cua.firstElementChild;
     lich.hidden = false; datCo(); nenTo.innerHTML = matTo(1); // cuốn lịch hiện sẵn phía sau lời mời
+    addEventListener('keydown', () => document.documentElement.classList.add('phim'), { once: true });
     cua.hidden = false; loa.hidden = true; nut.focus({ preventScroll: true });
     nut.onclick = () => {
       nut.onclick = null; tieng.mo(); loa.hidden = false;
