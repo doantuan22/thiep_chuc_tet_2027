@@ -383,7 +383,7 @@ h1{margin:0;font:500 clamp(24px,min(4.8*var(--vh),7.3vw),44px)/1.1 var(--khac);l
    Muốn xem thử lúc giao thừa: thêm ?thu=20 vào cuối địa chỉ trang, trang sẽ đếm từ 20 giây.
    ===================================================================== */
 const GIAO_THUA = '2027-01-01T00:00:00+07:00';
-const NGUOI_GUI = 'Đoàn Anh Tuấn aka doantuanIT';
+const NGUOI_GUI = '';
 const LOI_KET = 'Chúc mừng năm mới 2027';
 const THIEP = [
   { ten: 'Hạ Long', tranh: 'halong', loi: [
@@ -825,7 +825,7 @@ const KIM = {"danang": "data:image/webp;base64,UklGRlAhAABXRUJQVlA4WAoAAAAQAAAAS
     xong = true;
     document.body.className = 'sang';
     document.body.innerHTML = `<div class="don"><h1>Chào năm mới 2027</h1>${THIEP.map(t =>
-      `<h2>Một đêm ${tron(t.ten)}</h2>${t.loi.map(l => `<p>${tron(l)}</p>`).join('')}`).join('')}<p>${tron(NGUOI_GUI)}</p>${location.hash === '#loi' ? `<p>${tron(loi && (loi.stack || loi.message) || loi)}</p>` : ''}</div>`;
+      `<h2>Một đêm ${tron(t.ten)}</h2>${t.loi.map(l => `<p>${tron(l)}</p>`).join('')}`).join('')}${NGUOI_GUI ? `<p>${tron(NGUOI_GUI)}</p>` : ''}${location.hash === '#loi' ? `<p>${tron(loi && (loi.stack || loi.message) || loi)}</p>` : ''}</div>`;
   };
   addEventListener('error', e => { if (e.error) banDon(e.error); });
   const DUNG = Symbol('dung'), boDo = e => e === DUNG || e?.name === 'AbortError'; // hiệu ứng bị bỏ dở giữa chừng, không phải lỗi
