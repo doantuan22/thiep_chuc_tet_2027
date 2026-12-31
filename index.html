@@ -18,7 +18,7 @@
   --khac:"Noto Serif Display","Be Vietnam Pro",Georgia,serif;
   /* bề ngang tấm thiệp trong quạt (--g) và khi mở (--s), thiệp cao gấp 1,6 lần */
   --g:max(150px,min(70vw,calc((100*var(--vh) - 236px)/1.6),310px));
-  --s:max(236px,min(88vw,400px,calc((100*var(--vh) - 116px)/1.6)));
+  --s:max(236px,min(92vw,400px,calc((100*var(--vh) - 116px)/1.6)));
 }
 @supports(height:1svh){:root{--vh:1svh}}
 @media(min-aspect-ratio:1/1){:root{
@@ -241,13 +241,13 @@ h1{margin:0;font:500 clamp(24px,min(4.8*var(--vh),7.3vw),44px)/1.1 var(--khac);l
 .anh-cua{position:absolute;inset:-30%;pointer-events:none;opacity:0;background:radial-gradient(closest-side,#fff0c8e6 0,#ffd27ab3 22%,#ffa84a55 48%,#ff8a3000 78%)}
 .mo .anh-cua{animation:sang-cua 1.5s ease-out .12s}
 @keyframes sang-cua{0%{opacity:0;transform:scale(.35)}28%{opacity:.95}100%{opacity:0;transform:scale(1.25)}}
-.loi{position:absolute;left:0;right:0;top:calc(var(--s)*.625);bottom:0;padding:calc(var(--s)*.066) calc(var(--s)*.085) calc(var(--s)*.062);display:flex;flex-direction:column;gap:calc(var(--s)*.03);overflow:auto;scrollbar-width:none;outline:0;font-size:clamp(14px,calc(var(--s)*.0425),19px);line-height:1.56}
+.loi{position:absolute;left:0;right:0;top:calc(var(--s)*.625);bottom:0;padding:calc(var(--s)*.05) calc(var(--s)*.08) calc(var(--s)*.056);display:flex;flex-direction:column;gap:calc(var(--s)*.026);overflow:auto;scrollbar-width:none;outline:0;-webkit-text-size-adjust:100%;text-size-adjust:100%;font-size:var(--co,clamp(13px,calc(var(--s)*.0405),19px));line-height:1.5} /* --co do vuaTrang() đặt */
 .loi>*{opacity:0;transform:translateY(9px);transition:opacity .3s}
 .mo .loi>*{opacity:1;transform:none;transition:opacity .9s ease,transform 1s var(--em);transition-delay:calc(1.5s + var(--i)*.45s)}
 .loi p{margin:0;text-wrap:pretty}
-.loi .dau-loi{font:500 clamp(19px,calc(var(--s)*.0635),29px)/1.26 var(--khac);letter-spacing:-.008em;color:#8f1218;text-wrap:balance}
+.loi .dau-loi{font:500 1.36em/1.24 var(--khac);letter-spacing:-.008em;color:#8f1218;text-wrap:balance}
 .ket{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:12px;font:italic 500 1.12em/1.3 var(--khac);color:#8f1218}
-.ket small{display:block;font:500 .84em/1.4 var(--chu);color:#3a1512}
+.ket small{display:block;margin-top:.1em;font:500 .8em/1.4 var(--chu);color:#3a1512}
 .trien{flex:none;width:2.5em;height:2.5em;transform:rotate(-3deg)}
 .bia{position:absolute;inset:0;border-radius:3px calc(var(--s)*.035) calc(var(--s)*.035) 3px;transform-origin:0 50%;transform-style:preserve-3d;transition:transform 1.3s cubic-bezier(.5,.05,.2,1)}
 .mo .bia{transform:rotateY(-179.5deg)}
@@ -270,8 +270,7 @@ h1{margin:0;font:500 clamp(24px,min(4.8*var(--vh),7.3vw),44px)/1.1 var(--khac);l
   .khung{border-radius:0 0 0 3px;aspect-ratio:auto;top:0;height:100%}
   .khung>img{object-fit:cover}
   .mep,.vien-trang{display:none}
-  .loi{left:var(--s);top:0;padding:14px 18px;gap:8px;font-size:14px;line-height:1.45}
-  .loi .dau-loi{font-size:18px}
+  .loi{left:var(--s);top:0;padding:14px 18px;gap:8px;line-height:1.45}
   .trien{display:none}
 }
 
@@ -341,36 +340,36 @@ h1{margin:0;font:500 clamp(24px,min(4.8*var(--vh),7.3vw),44px)/1.1 var(--khac);l
    PHẦN ĐỂ SỬA: lời chúc trên từng tấm thiệp.
    - ten: tên nơi, dùng cho trình đọc màn hình (chữ vàng trên bìa nằm sẵn trong ảnh bìa)
    - tranh: halong, hanoi, hue, danang, hoian, saigon
-   - loi: mỗi dòng trong ngoặc là một đoạn, đoạn đầu in lớn, nên giữ 3 đoạn ngắn
+   - loi: mỗi dòng trong ngoặc là một đoạn, đoạn đầu in lớn; chữ tự co lại cho vừa trang
    NGUOI_GUI: điền tên muốn ký dưới mỗi thiệp, để trống thì không hiện.
    ===================================================================== */
-const NGUOI_GUI = '';
+const NGUOI_GUI = 'Đoàn Anh Tuấn aka doantuanIT';
 const LOI_KET = 'Chúc mừng năm mới 2027';
 const THIEP = [
   { ten: 'Hạ Long', tranh: 'halong', loi: [
-    'Chúc năm nay dám căng buồm cho điều đã để dành từ lâu.',
-    'Biển có lúc êm lúc sóng, nhưng cứ ra khơi rồi mới biết mình đi được bao xa.',
-    'Mỏi thì ghé một vịnh êm nghỉ chút, rồi lại đi tiếp.' ] },
+    'Chúc năm mới đủ gió để căng buồm, đủ can đảm để đi về phía những chân trời từng chỉ dám mơ.',
+    'Mong những con sóng đi qua không làm lòng bạn chùn bước mà đưa những ước mơ của bạn đến gần bờ hơn.',
+    'Dẫu ngoài kia biển rộng đến đâu mong vẫn có một vịnh bình yên để trở về mỗi khi lòng mỏi mệt.' ] },
   { ten: 'Hà Nội', tranh: 'hanoi', loi: [
-    'Chúc năm mới có nhiều buổi tối thong thả dạo quanh hồ, bên người mình thương.',
-    'Câu “hôm nào gặp nhé” của năm cũ, năm nay thành hẹn thật.',
-    'Mong 2027 gặp nhau nhiều hơn, và lần nào cũng quên nhìn giờ.' ] },
+    'Mong năm mới dịu dàng như một chiều bên hồ, có người để thương, có bàn tay để nắm, có những phút giây chẳng nỡ trôi qua.',
+    'Mong những lời hẹn còn bỏ ngỏ của năm cũ sẽ nở thành những cuộc gặp đầy tiếng cười.',
+    'Giữa dòng đời vội vã, chúc chúng ta vẫn dành cho nhau những khoảng thời gian nhẹ nhàng.' ] },
   { ten: 'Huế', tranh: 'hue', loi: [
-    'Chúc năm mới chậm lại một nhịp, như buổi tối bên dòng sông Hương.',
-    'Điều đã dựng nên thì vững như thành xưa, điều còn lo thì nhẹ dần theo nước.',
-    'Mong lòng bình yên, kể cả vào những ngày bận nhất.' ] },
+    'Chúc năm mới lòng an nhiên như dòng Hương Giang, lặng lẽ đi qua những thăng trầm mà vẫn giữ được nét dịu dàng.',
+    'Mong những điều quý giá vững bền như thành xưa, những muộn phiền nhẹ trôi theo dòng nước.',
+    'Dẫu cuộc đời có bao mùa mưa nắng, mong trong lòng vẫn luôn có một khoảng trời trong.' ] },
   { ten: 'Đà Nẵng', tranh: 'danang', loi: [
-    'Chúc năm nay bứt lên mạnh mẽ như rồng vươn qua sông Hàn.',
-    'Việc đang làm thì tới nơi tới chốn, điều đang mong thì thành tin vui.',
-    'Và khi ngày ấy tới, nhớ ăn mừng cho thật đã.' ] },
+    'Chúc năm mới mang trong mình khí thế của rồng vươn qua sông Hàn, đủ mạnh mẽ để vượt qua giới hạn của chính mình.',
+    'Mong những tháng ngày âm thầm vun đắp sẽ hóa thành những mùa hoa rực rỡ, những điều mong mỏi sẽ tìm được đường thành hiện thực.',
+    'Và khi chạm tay vào ước mơ, mong bên cạnh vẫn là những người đã cùng mình đi qua ngày giông gió.' ] },
   { ten: 'Hội An', tranh: 'hoian', loi: [
-    'Dù năm nay đi xa đến đâu, chúc cho lúc nào cũng có một ngọn đèn chờ ở nhà.',
-    'Cả nhà khỏe mạnh, bữa cơm đủ mặt, chuyện cũ kể lại vẫn cười.',
-    'Mong điều ước thả theo hoa đăng đêm nay sớm thành sự thật.' ] },
+    'Dẫu bước chân có đi qua bao miền đất lạ, mong nơi cuối mỗi hành trình vẫn có một ngọn đèn ấm áp chờ mình trở về.',
+    'Chúc mái nhà luôn đầy ắp tiếng cười, người thương vẫn khỏe mạnh, những chiếc ghế quanh bàn cơm chẳng vắng một ai.',
+    'Mong những ước nguyện gửi theo ánh hoa đăng sẽ cập bến hạnh phúc trong một năm mới dịu dàng.' ] },
   { ten: 'Sài Gòn', tranh: 'saigon', loi: [
-    'Chúc năm mới sáng đèn như Sài Gòn, lúc nào cũng còn chỗ cho một khởi đầu.',
-    'Công việc thuận lợi, túi tiền rủng rỉnh, kẹt xe cỡ nào cũng về kịp bữa tối.',
-    'Lỡ gặp mưa thì cũng mau tạnh, như mọi cơn mưa ở đây.' ] }
+    'Chúc năm mới rực rỡ như ánh đèn Sài Gòn, dẫu đêm dài đến mấy vẫn luôn có ánh sáng dẫn đường cho những khởi đầu.',
+    'Mong những tất bật hôm nay hóa thành trái ngọt ngày mai, những nhọc nhằn được đền đáp bằng đủ đầy và hạnh phúc.',
+    'Nếu cuộc đời bất chợt đổ mưa, mong lòng vẫn giữ được nắng, bởi sau mỗi cơn mưa lại là một bầu trời mới.' ] }
 ];
 </script>
 <script>
@@ -2018,6 +2017,7 @@ const KIM = {"danang": "data:image/webp;base64,UklGRlAhAABXRUJQVlA4WAoAAAAQAAAAS
     [...loi.children].forEach((p, j) => p.style.setProperty('--i', j));
     doc.setAttribute('aria-label', `Một đêm ${t.ten}`);
     doc.hidden = false;
+    vuaTrang();
     const tu = tuThe();
     the.style.visibility = 'hidden';
     san.classList.add('nhuong');
@@ -2037,6 +2037,13 @@ const KIM = {"danang": "data:image/webp;base64,UklGRlAhAABXRUJQVlA4WAoAAAAQAAAAS
     await nghi(1100);
     if (dang === i && doc.classList.contains('mo')) bay.classList.add('xong');
   }
+  const vuaTrang = () => { // lời dài ngắn khác nhau, màn to nhỏ khác nhau: co chữ từng chút tới khi cả trang vừa khít, không phải cuộn
+    const l = trang.querySelector('.loi'); if (!l || dang < 0) return;
+    l.style.removeProperty('--co');
+    for (let c = parseFloat(getComputedStyle(l).fontSize) || 16; l.scrollHeight > l.clientHeight && c > 10; ) l.style.setProperty('--co', (c -= .2).toFixed(1) + 'px');
+  };
+  addEventListener('resize', vuaTrang);
+  document.fonts?.addEventListener?.('loadingdone', vuaTrang);
   async function dongThiep() {
     if (ban || dang < 0) return;
     ban = true;
